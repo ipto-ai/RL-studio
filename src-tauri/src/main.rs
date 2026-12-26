@@ -77,10 +77,46 @@ async fn export(state: tauri::State<'_, Workspace>) -> Result<(), String> {
         .ok_or("Export cancelled")?;
     save(file.path(), &env).map_err(|e| e.to_string())
 }
+#[tauri::command]
+async fn trace(state: tauri::State<'_, Workspace>, epochs: usize) -> Result<Value, String> {
+    let env = current(&state)?;
+    let file = rfd::AsyncFileDialog::new()
+        .set_file_name("decisions.jsonl")
+        .save_file()
+        .await
+        .ok_or("Export cancelled")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        env.export_trace(file.path(), epochs, false)
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+#[tauri::command]
+fn practice(sample: usize, index: usize, choice: Option<usize>) -> Result<Value, String> {
+    rl_studio::practice(sample, index, choice).map_err(|e| e.to_string())
+}
+#[tauri::command]
+async fn demonstrations(sample: usize, choices: Vec<usize>) -> Result<usize, String> {
+    let file = rfd::AsyncFileDialog::new()
+        .set_file_name("practice.jsonl")
+        .save_file()
+        .await
+        .ok_or("Export cancelled")?;
+    rl_studio::demonstrations(sample, &choices, file.path()).map_err(|e| e.to_string())
+}
 fn main() {
     tauri::Builder::default()
         .manage(Workspace::default())
-        .invoke_handler(tauri::generate_handler![clear, load, train, export])
+        .invoke_handler(tauri::generate_handler![
+            clear,
+            load,
+            train,
+            export,
+            trace,
+            practice,
+            demonstrations
+        ])
         .run(tauri::generate_context!())
         .expect("Unable to launch RL-studio")
 }

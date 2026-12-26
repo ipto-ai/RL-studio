@@ -27,10 +27,14 @@ for (const write of [false, true]) {
   const dir = mkdtempSync(join(tmpdir(), "rl test "));
   const out = join(dir, "sample.json");
   const cfg = JSON.parse(
-    cli("mcp-config", ...data, ...(write ? ["--out", out] : [])),
+    cli(
+      "mcp-config",
+      ...data,
+      ...(write ? ["--out", out, "--trace-out", join(dir, "trace.jsonl")] : []),
+    ),
   ).mcpServers["rl-studio"];
   const p = spawn(cfg.command, cfg.args, { cwd: dir });
-  const closed = new Promise(resolve => p.once("close", resolve));
+  const closed = new Promise((resolve) => p.once("close", resolve));
   const lines = createInterface({ input: p.stdout })[Symbol.asyncIterator]();
   const timer = setTimeout(() => p.kill(), 15000);
   let id = 0;
@@ -52,7 +56,7 @@ for (const write of [false, true]) {
     });
     send({ method: "notifications/initialized" });
     const tools = (await rpc("tools/list")).tools;
-    assert.equal(tools.length, 3);
+    assert.equal(tools.length, 4);
     const text = (await call("sandbox_inspect")).content[0].text;
     assert.equal(JSON.parse(text).dmt_verified, true);
     assert.doesNotMatch(text, /invoice|email|sha256|medical|seller/i);
@@ -61,8 +65,27 @@ for (const write of [false, true]) {
       JSON.parse(cli("train", ...data)),
     );
     assert.equal(!!(await call("sandbox_generate")).isError, !write);
-    if (write) assert.equal(JSON.parse(readFileSync(out)).train.length, 9);
+    if (write) assert.equal(JSON.parse(readFileSync(out)).train.length, 36);
     assert.ok((await call("sandbox_generate")).isError);
+    assert.equal(!!(await call("sandbox_trace")).isError, !write);
+    if (write) {
+      const trace = join(dir, "trace.jsonl");
+      assert.equal(
+        JSON.parse(cli("replay", ...data, "--trace", trace)).matches,
+        true,
+      );
+      const lines = readFileSync(trace, "utf8")
+        .trim()
+        .split("\n")
+        .map(JSON.parse);
+      assert.equal(lines.length, 432);
+      assert.ok(
+        lines.every(
+          (e) =>
+            e.split === "train" && !e.observation && !e.action && e.terminated,
+        ),
+      );
+    }
   } finally {
     p.stdin.end();
     await closed;

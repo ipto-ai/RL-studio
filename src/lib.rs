@@ -15,6 +15,46 @@ pub const SAMPLES: [&str; 5] = [
     include_str!("../examples/organization.csv"),
     include_str!("../examples/engineering.csv"),
 ];
+/// Provide only training cases from bundled examples. Reveal the rubric after a decision.
+pub fn practice(sample: usize, index: usize, choice: Option<usize>) -> Result<Value> {
+    let data = SAMPLES.get(sample).context("Unknown exercise")?;
+    let env = build(data.as_bytes(), "context", "action", None)?;
+    let total = env.train.len();
+    ensure!(index < total, "No more cases");
+    let i = index;
+    let row = &env.train[i];
+    let mut output =
+        json!({"case":index,"count":total,"observation":row.observation,"actions":env.actions});
+    if let Some(action) = choice {
+        output["reward"] = env.step(i, action)?["reward"].clone();
+        output["recommended"] = json!(env.actions[row.target]);
+        let mut csv = csv::Reader::from_reader(data.as_bytes());
+        let matched = csv
+            .records()
+            .filter_map(Result::ok)
+            .find(|r| r[0].trim() == row.observation)
+            .context("Missing example")?;
+        output["explanation"] = json!(matched.get(2).context("Missing explanation")?);
+    }
+    Ok(output)
+}
+pub fn demonstrations(sample: usize, choices: &[usize], path: &Path) -> Result<usize> {
+    ensure!(
+        !choices.is_empty() && choices.len() <= 36,
+        "Choose 1–36 decisions"
+    );
+    let mut bytes = vec![];
+    for (i, &choice) in choices.iter().enumerate() {
+        let case = practice(sample, i, Some(choice))?;
+        let event = json!({"format":"ipto.practice.v1","source":"interactive-practice","synthetic_case":true,
+        "sample":sample,"case":i,"observation":case["observation"],"actions":case["actions"],
+        "action_id":choice,"reward":case["reward"],"terminated":true});
+        serde_json::to_writer(&mut bytes, &event)?;
+        bytes.push(b'\n');
+    }
+    write_private(path, &bytes)?;
+    Ok(choices.len())
+}
 pub fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
     let mut bytes = vec![];
     std::fs::File::open(path)?
@@ -24,6 +64,9 @@ pub fn read(path: &Path, limit: u64) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 pub fn save(path: &Path, env: &Sandbox) -> Result<()> {
+    write_private(path, &serde_json::to_vec(env)?)
+}
+fn write_private(path: &Path, bytes: &[u8]) -> Result<()> {
     let mut options = OpenOptions::new();
     options.create_new(true).write(true);
     #[cfg(unix)]
@@ -32,7 +75,7 @@ pub fn save(path: &Path, env: &Sandbox) -> Result<()> {
         options.mode(0o600);
     }
     let mut file = options.open(path).context("Choose a new output filename")?;
-    serde_json::to_writer(&mut file, env)?;
+    file.write_all(bytes)?;
     file.flush()?;
     Ok(())
 }
@@ -148,6 +191,10 @@ pub fn build(bytes: &[u8], input: &str, label: &str, offer: Option<&[u8]>) -> Re
             });
         }
     }
+    // Avoid exposing target classes via contiguous episode IDs.
+    for split in [&mut env.train, &mut env.evaluation] {
+        split.sort_by(|a, b| a.observation.cmp(&b.observation));
+    }
     Ok(env)
 }
 impl Sandbox {
@@ -161,6 +208,25 @@ impl Sandbox {
     }
     // One-step contextual bandit: epsilon-greedy exploration and a sparse linear value estimate.
     pub fn train_policy(&self, epochs: usize) -> Result<Value> {
+        self.run(epochs, None, false)
+    }
+    pub fn trace(&self, epochs: usize, include_text: bool) -> Result<(Vec<u8>, Value)> {
+        let mut bytes = vec![];
+        let report = self.run(epochs, Some(&mut bytes), include_text)?;
+        Ok((bytes, report))
+    }
+    pub fn export_trace(&self, path: &Path, epochs: usize, include_text: bool) -> Result<Value> {
+        let (bytes, mut report) = self.trace(epochs, include_text)?;
+        report["delivery"] = dmt_cli::assess(&bytes, false)?;
+        write_private(path, &bytes)?;
+        Ok(report)
+    }
+    fn run(
+        &self,
+        epochs: usize,
+        mut trace: Option<&mut Vec<u8>>,
+        include_text: bool,
+    ) -> Result<Value> {
         if !(1..=50).contains(&epochs) {
             bail!("Choose 1–50 epochs")
         }
@@ -190,7 +256,9 @@ impl Sandbox {
                 .collect::<Vec<_>>()
         };
         let best = |v: &[f64]| (0..v.len()).max_by(|&a, &b| v[a].total_cmp(&v[b])).unwrap();
-        for _ in 0..epochs {
+        let mut hits = 0;
+        let mut exploration = 0;
+        for epoch in 0..epochs {
             for i in (1..order.len()).rev() {
                 order.swap(i, draw(i + 1))
             }
@@ -199,12 +267,39 @@ impl Sandbox {
                 let row = &self.train[i];
                 let tokens = features(row);
                 let values = predict(&weights, &tokens);
-                let action = if draw(5) == 0 {
+                let greedy = best(&values);
+                let explore = draw(5) == 0;
+                let action = if explore {
                     draw(self.actions.len())
                 } else {
-                    best(&values)
+                    greedy
                 };
                 let reward = if action == row.target { 1 } else { -1 };
+                if reward == 1 {
+                    hits += 1
+                }
+                if explore {
+                    exploration += 1
+                }
+                if let Some(bytes) = trace.as_deref_mut() {
+                    let mut event = json!({
+                        "format":"ipto.trace.v1","policy":"linear-bandit-v1","seed":42,
+                        "epoch":epoch+1,"split":"train","observation_id":i,"action_id":action,
+                        "action_count":self.actions.len(),"explored":explore,
+                        "action_probability":(if action==greedy{0.8}else{0.0})+0.2/self.actions.len() as f64,
+                        "reward":reward,"terminated":true
+                    });
+                    if include_text {
+                        event["observation"] = json!(row.observation);
+                        event["action"] = json!(self.actions[action]);
+                    }
+                    serde_json::to_writer(&mut *bytes, &event)?;
+                    bytes.push(b'\n');
+                    ensure!(
+                        bytes.len() <= 64 * 1024 * 1024,
+                        "Trace exceeds DMT 64 MiB limit. Reduce epochs or dataset size."
+                    );
+                }
                 total += reward;
                 for token in &tokens {
                     *weights.entry((token.clone(), action)).or_default() +=
@@ -219,7 +314,7 @@ impl Sandbox {
             .filter(|r| best(&predict(&weights, &features(r))) == r.target)
             .count();
         Ok(
-            json!({"mean_rewards":history,"correct":correct,"evaluated":self.evaluation.len(),"seed":42}),
+            json!({"mean_rewards":history,"correct":correct,"evaluated":self.evaluation.len(),"seed":42,"decisions":epochs*order.len(),"hits":hits,"exploration":exploration}),
         )
     }
 }

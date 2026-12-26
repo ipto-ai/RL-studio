@@ -10,6 +10,19 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.exposeFunction("bridge", (name, args) => {
     if (name === "clear") return;
+    if (name === "practice")
+      return JSON.parse(
+        execFileSync(
+          "target/debug/rl-studio" +
+            (process.platform === "win32" ? ".exe" : ""),
+          [
+            "practice",
+            String(args.sample),
+            String(args.index),
+            ...(args.choice === null ? [] : ["--choice", String(args.choice)]),
+          ],
+        ),
+      );
     if (name === "load")
       data =
         args.sample === null
@@ -35,13 +48,25 @@ try {
   await p.goto(pathToFileURL("ui/index.html").href);
   p.setDefaultTimeout(8000);
   const click = (sel) => p.locator(sel).click();
-  await p.getByText("Route appointment requests").waitFor();
+  await p.getByText("Resolve clinic requests").waitFor();
   for (const n of [0, 1, 2, 3, 4]) {
     await click(`[data-id="${n}"]`);
     await click("#run");
-    await p.getByText(/Held out: .* of 3/).waitFor();
+    await p.getByText(/Held out: .* of 12/).waitFor();
   }
   if (process.env.SCREENSHOTS) await p.screenshot({ path: "sandbox.png" });
+  await click("nav [data-page=practice]");
+  await click("#options button:first-child");
+  await p.getByText(/Decisions: 1/).waitFor();
+  if (process.env.SCREENSHOTS) await p.screenshot({ path: "practice.png" });
+  await click("#advance");
+  await p.getByText(/CASE 2 OF 36/).waitFor();
+  await click("nav [data-page=academy]");
+  await p.locator("#academy h1").waitFor();
+  await click("nav [data-page=traces]");
+  assert.equal(await p.locator("#decisions").textContent(), "432");
+  await click("#trace-save");
+  await p.getByText(/Review the trace before saving/).waitFor();
   await click("nav [data-page=learn]");
   for (const i of [2, 1, 2, 2]) {
     await click(`#choices button:nth-child(${i})`);

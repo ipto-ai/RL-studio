@@ -10,15 +10,21 @@
 
 ## Learn by doing
 
-Open **Learn RL**. Route a fictional invoice request, see the reward, explore why a policy tries unfamiliar actions and test your understanding of evaluation and consent. Then run a baseline in **Sandbox**. Each example starts with nine training decisions and three held out for evaluation.
+Open **Learn RL** for four short lessons, then try the eight interactive **Experiments** on quality, leakage, rewards, evaluation and data sharing. Each of the five practice areas contains 48 fictional cases: 36 for training and 12 held out for evaluation. Try your own decisions in **Practice** and compare the result with the explanation. Run a policy in **Sandbox**. The policy sees the observation alone.
 
 | Practice area | Decision |
 |---|---|
-| [Medical administration](examples/medical.csv) | Send a message to billing, records or scheduling |
-| [Finance](examples/finance.csv) | Classify expenses for an internal ledger |
-| [Creative work](examples/creative.csv) | Assign a brief to design, video or copy |
-| [Organizational workflows](examples/organization.csv) | Route internal requests to people, facilities or procurement |
-| [Software engineering](examples/engineering.csv) | Triage reports for frontend, backend or CI |
+| [Medical administration](examples/medical.csv) | Decide whether a referral or records request has sufficient permission and evidence |
+| [Finance](examples/finance.csv) | Distinguish duplicate invoices from payable items and approval exceptions |
+| [Creative work](examples/creative.csv) | Decide whether a campaign needs rights review, accessibility fixes or production edits |
+| [Organizational workflows](examples/organization.csv) | Weigh purchasing thresholds, deadlines, missing evidence and requests for exceptions |
+| [Software engineering](examples/engineering.csv) | Continue a rollout, gather evidence, block a release or roll back based on live metrics |
+
+![Engineering practice decision with evidence and feedback](practice.png)
+
+**Save my decisions** records your choices and rewards on synthetic cases locally. This is a practice log, without expert certification. Your decisions may reveal personal performance. The separate **Traces** page records simulated policy decisions.
+
+Read [the learning guide](docs/learning.md) and [what labs and data buyers look for](docs/data-networks.md).
 
 ![Interactive lesson](learn.png)
 
@@ -44,6 +50,20 @@ node examples/play.mjs example.sandbox.json
 
 For other column names pass `--observation message --action team`. Choose a new output filename; existing files are protected. Commands return JSON on success; invalid inputs return a nonzero status.
 
+## Record and verify decisions
+
+Run a baseline, open **Traces** and check the counts. In the terminal:
+
+```sh
+rl-studio trace examples/engineering.csv --allow-training --out decisions.jsonl
+rl-studio replay examples/engineering.csv --allow-training --trace decisions.jsonl
+dmt-cli profile decisions.jsonl
+```
+
+These are simulated policy decisions. Each `ipto.trace.v1` line records the policy, seed, epoch, zero-based training index, selected action ID, action count, nominal selection probability, exploration flag, reward and terminal state. Replaying regenerates and compares every byte. Use the same source, build, fields, epoch count and text mode. For provenance retain the **inspect** fingerprint and mappings separately: ID-only traces cannot prove source identity.
+
+The default log omits text. CLI `--include-text` adds the observation and selected action, which may be sensitive. Keep the evaluation split private. For an authorized buyer, agree on an index mapping or a text-inclusive pilot. Review rights separately and draft an offer in DMT for the reviewed log. There is no automatic publication, payout or buyer connection.
+
 ## Connect your assistant
 
 Run one command and merge the printed settings into the indicated file. Paths are local and may be sensitive. Keep the configuration private.
@@ -60,6 +80,8 @@ rl-studio mcp-config examples/medical.csv --allow-training --client opencode
 Copy [the skill folder](skills/rl-studio) to your host's skills directory or print it with `rl-studio skill`. Ask: **“Inspect this environment, run a baseline and explain the held-out results. Use only RL-studio tools.”**
 
 The stdio MCP server takes a snapshot at startup. `sandbox_inspect` and `sandbox_train` return aggregates. Only add `--out /private/new.sandbox.json` to enable `sandbox_generate`. The path is fixed by the owner. Restart to refresh data. An assistant with separate shell or file tools may have broader access; restrict those independently.
+
+`--trace-out /private/decisions.jsonl` enables `sandbox_trace` for a single new file without observation or action text. Trace exports are limited to 64 MiB.
 
 ## What the results mean
 

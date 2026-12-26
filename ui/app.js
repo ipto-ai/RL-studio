@@ -1,23 +1,26 @@
 const $ = (id) => document.getElementById(id),
   invoke = window.__TAURI__.core.invoke;
 const titles = [
-  "Route appointment requests",
-  "Categorize expenses",
-  "Assign creative briefs",
-  "Route internal requests",
-  "Triage software issues",
+  "Resolve clinic requests",
+  "Review invoice exceptions",
+  "Check campaign readiness",
+  "Review operational requests",
+  "Make a release decision",
 ];
 const tasks = [
-  "Send each administrative message to scheduling, billing or records.",
-  "Sort fictional purchases into travel, supplies or software.",
-  "Route fictional briefs to design, video or copy.",
-  "Send leave, workspace and vendor requests to the team responsible.",
-  "Classify bug reports for frontend, backend or continuous integration.",
+  "Check referral status, billing evidence and release permissions.",
+  "Reconcile payment requests against invoices, receipts and approval limits.",
+  "Review usage rights, accessibility and production constraints before release.",
+  "Weigh conflicting deadlines, approvals and purchasing requirements.",
+  "Use test results, rollout metrics and incident reports to decide whether to ship.",
 ];
 let ready = false,
   busy = false;
 function page(id) {
-  document.querySelectorAll("section").forEach((s) => (s.hidden = s.id !== id));
+  document
+    .querySelectorAll("main > section")
+    .forEach((s) => (s.hidden = s.id !== id));
+  $("trace-ok").checked = false;
   document
     .querySelectorAll("nav button")
     .forEach((b) => b.classList.toggle("active", b.dataset.page === id));
@@ -25,6 +28,7 @@ function page(id) {
     "Workspace　/　" + $(id).querySelector("h1").textContent;
   $("allow").checked = false;
   $("status").textContent = "";
+  if (id === "practice") showCase();
 }
 document
   .querySelectorAll("[data-page]")
@@ -47,7 +51,13 @@ async function job(fn) {
     document.querySelector("aside").inert = false;
   }
 }
+let lastEpochs = 0;
 function reset() {
+  lastEpochs = 0;
+  $("trace-title").textContent = "Run a baseline first";
+  $("trace-save").disabled = true;
+  for (const key of ["hits", "decisions", "exploration"])
+    $(key).textContent = "—";
   ready = false;
   $("run").disabled = $("save").disabled = true;
   $("source").textContent = "NO DATASET";
@@ -90,6 +100,7 @@ function load(sample) {
       "Selected fields only · SHA-256 " +
         result.source_sha256.slice(0, 14) +
         "…";
+    if (sample !== null) $("domain").selectedIndex = sample;
     if (sample !== null)
       document.querySelector(`[data-id="${sample}"]`).classList.add("active");
     $("run").disabled = $("save").disabled = false;
@@ -104,6 +115,12 @@ $("pick").onclick = () => load(null);
 $("clear").onclick = () =>
   job(async () => {
     await invoke("clear");
+    sessions.clear();
+    $("scenario").textContent =
+      $("rationale").textContent =
+      $("record").textContent =
+        "";
+    $("options").replaceChildren();
     reset();
     $("obs").value = "context";
     $("act").value = "action";
@@ -127,6 +144,13 @@ dialog.onclose = () => {
 $("run").onclick = () =>
   job(async () => {
     const r = await invoke("train", { epochs: +$("epochs").value });
+    lastEpochs = r.mean_rewards.length;
+    $("trace-title").textContent =
+      $("title").textContent + " · " + lastEpochs + " epochs";
+    for (const key of ["hits", "decisions", "exploration"])
+      $(key).textContent = r[key];
+    $("trace-save").disabled = false;
+    $("trace-ok").checked = false;
     const points = r.mean_rewards
       .map(
         (v, i) =>
@@ -139,10 +163,75 @@ $("run").onclick = () =>
     $("score").textContent =
       `Held out: ${r.correct} of ${r.evaluated} correct · Final reward ${r.mean_rewards.at(-1).toFixed(2)}`;
   });
+$("trace-save").onclick = () =>
+  job(async () => {
+    if (!lastEpochs || !$("trace-ok").checked)
+      throw Error("Review the trace before saving.");
+    $("trace-ok").checked = false;
+    const report = await invoke("trace", { epochs: lastEpochs });
+    $("status").textContent =
+      `Saved ${report.decisions} decisions locally. DMT fingerprint: ${report.delivery.hash}`;
+  });
+const sessions = new Map();
+function session() {
+  const key = $("domain").selectedIndex;
+  if (!sessions.has(key))
+    sessions.set(key, { sample: key, index: 0, answers: [], hits: 0 });
+  return sessions.get(key);
+}
+function showCase(choice) {
+  job(async () => {
+    const s = session();
+    const picked = choice ?? s.answers[s.index] ?? null;
+    const result = await invoke("practice", {
+      sample: s.sample,
+      index: s.index,
+      choice: picked,
+    });
+    if (choice !== undefined && s.answers.length === s.index) {
+      s.answers.push(choice);
+      if (result.reward === 1) s.hits++;
+    }
+    $("case-number").textContent =
+      `SYNTHETIC CASE ${s.index + 1} OF ${result.count}`;
+    $("scenario").textContent = result.observation;
+    $("options").replaceChildren(
+      ...result.actions.map((name, i) => {
+        const b = document.createElement("button");
+        b.textContent = (i === picked ? "✓ " : "") + name;
+        b.disabled = picked !== null;
+        b.onclick = () => showCase(i);
+        return b;
+      }),
+    );
+    $("rationale").textContent =
+      picked === null
+        ? "Which action is best supported by the evidence?"
+        : `${result.reward === 1 ? "+1" : "−1"} · ${result.recommended}. ${result.explanation}`;
+    $("advance").disabled = picked === null || s.index + 1 >= result.count;
+    $("record").textContent =
+      `Decisions: ${s.answers.length} · Matched rubric: ${s.hits}`;
+    $("log").disabled = !s.answers.length;
+  });
+}
+$("domain").onchange = () => showCase();
+$("advance").onclick = () => {
+  session().index++;
+  showCase();
+};
+$("log").onclick = () =>
+  job(async () => {
+    const s = session();
+    const n = await invoke("demonstrations", {
+      sample: s.sample,
+      choices: s.answers,
+    });
+    $("status").textContent = `Saved ${n} practice decisions locally.`;
+  });
 const lessons = [
   [
     "Observation → action",
-    "You are the agent. Your observation is “invoice copy requested”. Which team should receive it?",
+    "A clinic visitor has a confirmed appointment and needs an itemized copy of last month’s paid invoice for reimbursement. Which team should receive it?",
     ["Records", "Billing", "Scheduling"],
     1,
     "The environment gives +1 for Billing and −1 otherwise. That ends this one-step episode. The agent sees the message before choosing; the target stays hidden.",

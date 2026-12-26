@@ -1,11 +1,35 @@
 use rl_studio::{SAMPLES, build};
 #[test]
+fn traces() {
+    let env = build(SAMPLES[0].as_bytes(), "context", "action", None).unwrap();
+    for text in [false, true] {
+        let (bytes, report) = env.trace(4, text).unwrap();
+        assert_eq!(report, env.train_policy(4).unwrap());
+        let rows = std::str::from_utf8(&bytes)
+            .unwrap()
+            .lines()
+            .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(rows.len(), 144);
+        for r in rows {
+            let i = r["observation_id"].as_u64().unwrap() as usize;
+            let action = r["action_id"].as_u64().unwrap() as usize;
+            assert_eq!(r["reward"], env.step(i, action).unwrap()["reward"]);
+            assert_eq!(r["observation"].is_string(), text);
+            assert!(r["target"].is_null());
+            if text {
+                assert_eq!(r["observation"], env.train[i].observation)
+            }
+        }
+    }
+}
+#[test]
 fn domains() {
     for sample in SAMPLES {
         let env = build(sample.as_bytes(), "context", "action", None).unwrap();
         assert_eq!(
             (env.train.len(), env.evaluation.len(), env.actions.len()),
-            (9, 3, 3)
+            (36, 12, 4)
         );
         assert!(env.train.iter().all(|t| {
             env.evaluation
@@ -17,7 +41,17 @@ fn domains() {
         let a = env.train[0].target;
         assert_eq!(env.step(0, a).unwrap()["reward"], 1);
         assert_eq!(env.step(0, (a + 1) % 3).unwrap()["reward"], -1);
-        assert!(env.step(0, 3).is_err());
+        assert!(env.step(0, 4).is_err());
+    }
+}
+#[test]
+fn cases_hide_answers() {
+    for sample in 0..SAMPLES.len() {
+        let first = rl_studio::practice(sample, 0, None).unwrap();
+        assert!(first["recommended"].is_null() && first["explanation"].is_null());
+        let answer = rl_studio::practice(sample, 0, Some(1)).unwrap();
+        assert!(answer["explanation"].as_str().unwrap().len() > 10);
+        assert!(rl_studio::practice(sample, 36, None).is_err());
     }
 }
 #[test]

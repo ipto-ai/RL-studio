@@ -239,3 +239,17 @@ pre {
 button:focus-visible {
   outline: 3px solid #269bfc;
 }
+#options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#scenario {
+  margin-top: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+  line-height: 1.6;
+}
+#status {
+  overflow-wrap: anywhere;
+}

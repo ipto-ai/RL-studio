@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>RL-studio</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="academy.css" />
+    <script src="academy.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -13,8 +15,11 @@
       <small>WORKSPACE</small>
       <nav>
         <button data-page="studio">◈　Sandbox</button
+        ><button data-page="practice">▷　Practice</button
         ><button data-page="import">⇩　Import data</button
         ><button data-page="learn">◎　Learn RL</button
+        ><button data-page="academy">◇　Experiments</button
+        ><button data-page="traces">↝　Traces</button
         ><button data-page="agents">⌘　Agent setup</button>
       </nav>
       <footer>
@@ -78,9 +83,85 @@
           </article>
         </div>
         <div class="line">
-          <button data-page="learn">How does RL work? →</button
+          <button data-page="practice">Try a decision →</button
           ><button id="save">Export sandbox ↓</button>
         </div>
+      </section>
+      <section id="practice" hidden>
+        <div class="line">
+          <h1>Practice decisions</h1>
+          <select id="domain" aria-label="Practice area">
+            <option>Medical</option>
+            <option>Finance</option>
+            <option>Creative</option>
+            <option>Organization</option>
+            <option>Engineering</option>
+          </select>
+        </div>
+        <p>
+          Choose a next step. The suggested response follows the fictional
+          team's rules. Each area keeps a separate session until you clear the
+          workspace.
+        </p>
+        <article class="hero">
+          <small id="case-number"></small>
+          <h3 id="scenario"></h3>
+        </article>
+        <article>
+          <div id="options"></div>
+          <p id="rationale" aria-live="polite"></p>
+          <button id="advance" disabled>Next case →</button>
+        </article>
+        <div class="line">
+          <span id="record"></span
+          ><button id="log" disabled>Save my decisions…</button>
+        </div>
+        <p>
+          Only fictional cases, available actions, your choices and rewards are
+          saved. Practice decisions are personal performance data. Keep this
+          file private unless you choose to share it.
+        </p>
+      </section>
+      <section id="academy" hidden></section>
+      <section id="traces" hidden>
+        <h1>Training traces</h1>
+        <article class="hero">
+          <small>LOCAL POLICY · SEED 42</small>
+          <h2 id="trace-title">Run a baseline first</h2>
+          <p>
+            A trace records one decision and its outcome at a time. This
+            simulated policy learns from training rows only. Held-out answers
+            never enter the trace.
+          </p>
+          <div class="metrics">
+            <div>Decisions<strong id="decisions">—</strong></div>
+            <div>Correct<strong id="hits">—</strong></div>
+            <div>Exploration draws<strong id="exploration">—</strong></div>
+          </div>
+        </article>
+        <article>
+          <h3>Prepare a delivery</h3>
+          <p>
+            Export repeats the last run. Each line records observation and
+            action IDs, selection probability, exploration, reward, epoch and
+            termination. The buyer needs the same training index to interpret
+            IDs. Repeated examples and rewards can still reveal sensitive
+            patterns.
+          </p>
+          <label
+            ><input type="checkbox" id="trace-ok" /> I have reviewed the
+            intended use and can save these decisions locally.</label
+          >
+          <button class="primary" id="trace-save" disabled>
+            Save decision log ↓
+          </button>
+          <p>
+            Review the saved file before sharing. Use DMT to draft a separate
+            offer for this log. Describe the policy, source permissions, action
+            mapping and evaluation limits. Never offer held-out answers as
+            training data.
+          </p>
+        </article>
       </section>
       <section id="import" hidden>
         <h1>Import data</h1>

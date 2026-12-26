@@ -19,8 +19,37 @@ struct Cli {
 enum Command {
     /// Print the Agent Skill
     Skill,
+    /// Read a fictional training case. Pass a zero-based choice for feedback.
+    Practice {
+        sample: usize,
+        index: usize,
+        #[arg(long)]
+        choice: Option<usize>,
+    },
     /// Inspect a dataset without returning rows
     Inspect(Source),
+    /// Save policy decisions and rewards. Text requires explicit opt-in.
+    Trace {
+        #[command(flatten)]
+        source: Source,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long, default_value_t = 12)]
+        epochs: usize,
+        #[arg(long)]
+        include_text: bool,
+    },
+    /// Re-run the policy and require an exact match with a local trace.
+    Replay {
+        #[command(flatten)]
+        source: Source,
+        #[arg(long)]
+        trace: PathBuf,
+        #[arg(long, default_value_t = 12)]
+        epochs: usize,
+        #[arg(long)]
+        include_text: bool,
+    },
     /// Create a local sandbox with observations and targets
     Generate {
         #[command(flatten)]
@@ -81,11 +110,15 @@ struct Server {
     /// Allow one local export to this new path only
     #[arg(long)]
     out: Option<PathBuf>,
+    /// Permit one text-free trace export to this new file.
+    #[arg(long)]
+    trace_out: Option<PathBuf>,
 }
 #[derive(Clone)]
 struct Agent {
     env: Arc<Sandbox>,
     out: Option<PathBuf>,
+    trace_out: Option<PathBuf>,
 }
 #[tool_router]
 impl Agent {
@@ -114,6 +147,21 @@ impl Agent {
             .map_err(|_| "Cannot create output".to_string())?;
         Ok(self.sandbox_inspect())
     }
+    #[tool(
+        description = "Record a local baseline run without observation or action text. Requires owner approval and --trace-out."
+    )]
+    fn sandbox_trace(&self) -> Result<String, String> {
+        let mut result = self
+            .env
+            .export_trace(
+                self.trace_out.as_ref().ok_or("Trace export disabled")?,
+                12,
+                false,
+            )
+            .map_err(|_| "Cannot export trace".to_string())?;
+        result.as_object_mut().unwrap().remove("delivery");
+        Ok(result.to_string())
+    }
 }
 #[rmcp::tool_handler]
 impl ServerHandler for Agent {
@@ -130,6 +178,30 @@ async fn run() -> Result<Option<Value>> {
             return Ok(None);
         }
         Command::Inspect(s) => s.load()?.summary(),
+        Command::Practice {
+            sample,
+            index,
+            choice,
+        } => rl_studio::practice(sample, index, choice)?,
+        Command::Trace {
+            source,
+            out,
+            epochs,
+            include_text,
+        } => source.load()?.export_trace(&out, epochs, include_text)?,
+        Command::Replay {
+            source,
+            trace,
+            epochs,
+            include_text,
+        } => {
+            let (expected, report) = source.load()?.trace(epochs, include_text)?;
+            ensure!(
+                expected == read(&trace, 64 * 1024 * 1024)?,
+                "Trace differs from replay"
+            );
+            json!({"matches":true,"report":report})
+        }
         Command::Train { source, epochs } => source.load()?.train_policy(epochs)?,
         Command::Generate { source, out } => {
             let env = source.load()?;
@@ -140,6 +212,7 @@ async fn run() -> Result<Option<Value>> {
             Agent {
                 env: Arc::new(server.source.load()?),
                 out: server.out,
+                trace_out: server.trace_out,
             }
             .serve(stdio())
             .await?
@@ -162,7 +235,11 @@ async fn run() -> Result<Option<Value>> {
                 "--action".into(),
                 s.action,
             ];
-            for (flag, path) in [("--offer", s.offer), ("--out", server.out)] {
+            for (flag, path) in [
+                ("--offer", s.offer),
+                ("--out", server.out),
+                ("--trace-out", server.trace_out),
+            ] {
                 if let Some(p) = path {
                     args.extend([flag.into(), absolute(p)?]);
                 }

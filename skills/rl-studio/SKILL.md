@@ -10,4 +10,6 @@ Confirm the owner has permission for local training and has chosen observation a
 3. Ask before `sandbox_generate`. It writes plaintext examples to the owner's preselected path. If disabled, ask the owner to configure a new location. Do not work around restrictions using shell access.
 4. For a synthetic CLI demo use `rl-studio train examples/medical.csv --allow-training`. For approved export use `rl-studio generate examples/medical.csv --allow-training --out demo.sandbox.json`.
 
+For a decision log, ask separately before calling `sandbox_trace` (requires `--trace-out`). It records policy-generated decisions, never human demonstrations. Exclude held-out data and never claim the log is anonymous. Compare the trace with a repeat run using `rl-studio replay` on the same approved input. Drafting a DMT offer requires separate permission.
+
 Avoid clinical, investment or publishing decisions. Report aggregate results and next tests.
