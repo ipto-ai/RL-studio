@@ -24,7 +24,7 @@ Open **Learn RL** for four short lessons, then try the eight interactive **Exper
 
 **Save my decisions** records your choices and rewards on synthetic cases locally. This is a practice log, without expert certification. Your decisions may reveal personal performance. The separate **Traces** page records simulated policy decisions.
 
-Read [the learning guide](docs/learning.md) and [what labs and data buyers look for](docs/data-networks.md).
+Read [the learning guide](docs/learning.md) and [what labs and data buyers look for](docs/data-networks.md). [Play one decision from a clean install or verify the baseline with MCP Inspector](docs/independent-checks.md).
 
 ![Interactive lesson](learn.png)
 
