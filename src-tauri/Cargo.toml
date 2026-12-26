@@ -1,0 +1,17 @@
+[package]
+name = "rl-studio-desktop"
+version = "0.1.0-alpha.1"
+edition = "2024"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+rl-studio = { path = ".." }
+tauri = "2"
+rfd = "0.15"
+serde_json = "1"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]

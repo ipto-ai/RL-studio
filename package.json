@@ -1,0 +1,14 @@
+{
+  "name": "rl-studio",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "node tests/agent.mjs && node tests/ui.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "playwright-core": "^1.58"
+  }
+}

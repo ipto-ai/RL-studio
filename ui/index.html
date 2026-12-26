@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RL-studio</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <aside>
+      <h2><img src="logo.svg" alt="" />RL-studio</h2>
+      <small>WORKSPACE</small>
+      <nav>
+        <button data-page="studio">◈　Sandbox</button
+        ><button data-page="import">⇩　Import data</button
+        ><button data-page="learn">◎　Learn RL</button
+        ><button data-page="agents">⌘　Agent setup</button>
+      </nav>
+      <footer>
+        <span>●　Local runtime</span>
+        <p>Powered by <b>IPTO</b></p>
+      </footer>
+    </aside>
+    <main>
+      <header>
+        <span id="crumb">Workspace</span
+        ><button id="clear">Clear workspace</button>
+      </header>
+      <div role="status" id="status"></div>
+      <section id="studio">
+        <div class="line">
+          <h1>Sandbox</h1>
+          <button data-page="import">＋ Import dataset</button>
+        </div>
+        <div id="samples">
+          <button data-id="0">Medical</button
+          ><button data-id="1">Finance</button
+          ><button data-id="2">Creative</button
+          ><button data-id="3">Organization</button
+          ><button data-id="4">Engineering</button>
+        </div>
+        <article class="hero">
+          <small id="source"></small>
+          <h2 id="title"></h2>
+          <p id="description"></p>
+          <div class="metrics">
+            <div>Training episodes<strong id="count">—</strong></div>
+            <div>Held out<strong id="held">—</strong></div>
+            <div>Actions<strong id="actions">—</strong></div>
+            <div>Reward<strong>+1 / −1</strong></div>
+          </div>
+        </article>
+        <div class="grid">
+          <article>
+            <div class="line">
+              <h3>Mean reward</h3>
+              <small id="seed">TRAINING</small>
+            </div>
+            <div id="plot">Run a baseline to see the reward by epoch.</div>
+            <p id="score">The policy learns from one decision per episode.</p>
+          </article>
+          <article>
+            <h3>Train a policy</h3>
+            <p>
+              Try a random action 20% of the time. Otherwise use the best
+              estimate.
+            </p>
+            <label
+              >Epochs
+              <select id="epochs">
+                <option>4</option>
+                <option selected>12</option>
+                <option>24</option>
+              </select></label
+            >
+            <button class="primary" id="run">▶　Run baseline</button>
+          </article>
+        </div>
+        <div class="line">
+          <button data-page="learn">How does RL work? →</button
+          ><button id="save">Export sandbox ↓</button>
+        </div>
+      </section>
+      <section id="import" hidden>
+        <h1>Import data</h1>
+        <article>
+          <h2>Choose the training fields</h2>
+          <p>
+            Use a labeled UTF-8 CSV or JSONL file up to 8 MiB. Include at least
+            two actions with two distinct examples each. Remove identifying
+            information first.
+          </p>
+          <label
+            ><input type="checkbox" id="dmt" checked /> Verify a DMT
+            delivery</label
+          >
+          <p>
+            In DMT desktop or mobile, export the offer. Select the original file
+            first, then its offer JSON. A mismatch stops import. A match checks
+            the file, not your permission to train.
+          </p>
+          <div class="grid">
+            <label
+              >Observation column<input
+                type="text"
+                id="obs"
+                value="context" /></label
+            ><label
+              >Action column<input type="text" id="act" value="action"
+            /></label>
+          </div>
+          <p>
+            Only the selected fields, action labels and source fingerprint enter
+            the sandbox. Free text may still identify someone. Export creates a
+            plaintext file.
+          </p>
+          <label
+            ><input type="checkbox" id="allow" /> I have permission to use these
+            fields for local training.</label
+          >
+          <button class="primary" id="pick">Choose dataset…</button>
+        </article>
+      </section>
+      <section id="learn" hidden>
+        <h1>Learn reinforcement learning</h1>
+        <article class="hero">
+          <small id="lesson"></small>
+          <h2 id="question"></h2>
+          <p id="explanation"></p>
+          <div id="choices"></div>
+        </article>
+        <article>
+          <h3 id="feedback">Make a choice to see what happens.</h3>
+          <p id="why"></p>
+          <button id="next" disabled>Next lesson →</button>
+        </article>
+        <p>
+          These fictional tasks teach routing. They do not provide medical or
+          financial advice.
+        </p>
+      </section>
+      <section id="agents" hidden>
+        <h1>Agent setup</h1>
+        <article>
+          <h2>Connect a local assistant</h2>
+          <p>
+            Install the CLI and open the extracted package in your terminal.
+            Select your host and run this command to print its MCP configuration
+            for the synthetic sample.
+          </p>
+          <select id="host" aria-label="Agent host">
+            <option value="opencode">OpenCode</option>
+            <option value="claude">Claude Code</option>
+            <option value="codex">Codex</option>
+          </select>
+          <pre id="command"></pre>
+          <p id="config"></p>
+          <h3>Try this prompt</h3>
+          <p>
+            Inspect the RL-studio sandbox, run the baseline and explain how many
+            held-out decisions were correct. Use only the MCP tools and report
+            aggregates.
+          </p>
+          <p>
+            Run <code>rl-studio skill</code> for the Agent Skill. Export is
+            disabled unless you set <code>--out</code> at startup. Treat
+            configuration paths as private. Other agent tools may have broader
+            file access.
+          </p>
+        </article>
+      </section>
+    </main>
+    <dialog>
+      <h2>Save plaintext training data?</h2>
+      <p>
+        The file includes observations, labels, evaluation answers and a source
+        fingerprint. Choose a private location outside synced folders.
+      </p>
+      <form method="dialog">
+        <button>Cancel</button> <button value="yes">Choose destination</button>
+      </form>
+    </dialog>
+  </body>
+</html>

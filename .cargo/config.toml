@@ -1,0 +1,2 @@
+[registries.ipto]
+index = "sparse+https://raw.githubusercontent.com/ipto-ai/dmt-cli/main/registry/"

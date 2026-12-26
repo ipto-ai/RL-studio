@@ -1,0 +1,21 @@
+[package]
+name = "rl-studio"
+version = "0.1.0-alpha.1"
+edition = "2024"
+license = "MIT"
+authors = ["Dipankar Sarkar", "IPTO contributors"]
+description = "Build and evaluate local contextual bandit environments from labeled datasets"
+
+[workspace]
+members = ["src-tauri"]
+default-members = ["."]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+dmt-cli = { version = "=0.1.0-alpha.1", registry = "ipto" }
+rmcp = { version = "3.17", features = ["transport-io"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

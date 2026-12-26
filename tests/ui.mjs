@@ -1,0 +1,71 @@
+import { chromium } from "playwright-core";
+import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const p = await browser.newPage({ viewport: { width: 1200, height: 820 } });
+  let data = [];
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.exposeFunction("bridge", (name, args) => {
+    if (name === "clear") return;
+    if (name === "load")
+      data =
+        args.sample === null
+          ? ["examples/medical.csv", "--offer", "examples/medical-offer.json"]
+          : [
+              `examples/${["medical", "finance", "creative", "organization", "engineering"][args.sample]}.csv`,
+            ];
+    return JSON.parse(
+      execFileSync(
+        "target/debug/rl-studio" + (process.platform === "win32" ? ".exe" : ""),
+        [
+          name === "train" ? "train" : "inspect",
+          ...data,
+          "--allow-training",
+          ...(name === "train" ? ["--epochs", String(args.epochs)] : []),
+        ],
+      ),
+    );
+  });
+  await p.addInitScript(
+    () => (window.__TAURI__ = { core: { invoke: window.bridge } }),
+  );
+  await p.goto(pathToFileURL("ui/index.html").href);
+  p.setDefaultTimeout(8000);
+  const click = (sel) => p.locator(sel).click();
+  await p.getByText("Route appointment requests").waitFor();
+  for (const n of [0, 1, 2, 3, 4]) {
+    await click(`[data-id="${n}"]`);
+    await click("#run");
+    await p.getByText(/Held out: .* of 3/).waitFor();
+  }
+  if (process.env.SCREENSHOTS) await p.screenshot({ path: "sandbox.png" });
+  await click("nav [data-page=learn]");
+  for (const i of [2, 1, 2, 2]) {
+    await click(`#choices button:nth-child(${i})`);
+    if (i === 1 && process.env.SCREENSHOTS)
+      await p.screenshot({ path: "learn.png" });
+    await click("#next");
+  }
+  await click("nav [data-page=import]");
+  await click("#pick");
+  await p.getByText(/Confirm training rights/).waitFor();
+  await click("#allow");
+  await click("#pick");
+  await p.getByText("DMT DELIVERY VERIFIED").waitFor();
+  await click("#clear");
+  await p.getByText("NO DATASET").waitFor();
+  assert.ok(await p.locator("#save").isDisabled());
+  await p.setViewportSize({ width: 880, height: 680 });
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    "Passed five domains, lessons, DMT consent and clear via browser-to-CLI bridge",
+  );
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,6 @@
+/target
+/src-tauri/gen
+node_modules/
+*.sandbox.json
+src-tauri/icons/android/
+src-tauri/icons/ios/

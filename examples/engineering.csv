@@ -1,0 +1,13 @@
+context,action
+build fails on linux,ci
+layout overlaps toolbar,frontend
+endpoint returns empty list,backend
+layout clipped on mobile,frontend
+endpoint times out,backend
+build missing artifacts,ci
+endpoint pagination inconsistent,backend
+build flaky test runner,ci
+layout text overflow,frontend
+layout wrong spacing,frontend
+build cache invalidation,ci
+endpoint incorrect response,backend
