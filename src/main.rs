@@ -9,6 +9,7 @@ use rmcp::{
 };
 use serde_json::{Value, json};
 use std::{path::PathBuf, sync::Arc};
+mod scrub;
 #[derive(Parser)]
 #[command(version, about)]
 struct Cli {
@@ -28,6 +29,8 @@ enum Command {
     },
     /// Inspect a dataset without returning rows
     Inspect(Source),
+    /// Count potential PII locally; export filtered JSONL only with confirmation.
+    Scrub(scrub::Scrub),
     /// Save policy decisions and rewards. Text requires explicit opt-in.
     Trace {
         #[command(flatten)]
@@ -172,7 +175,18 @@ impl ServerHandler for Agent {
     }
 }
 async fn run() -> Result<Option<Value>> {
-    Ok(Some(match Cli::parse().command {
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(e)
+            if e.use_stderr()
+                && std::env::args_os().nth(1).as_deref() == Some("scrub".as_ref()) =>
+        {
+            anyhow::bail!("Invalid scrub arguments; see rl-studio scrub --help")
+        }
+        Err(e) => e.exit(),
+    };
+    Ok(Some(match cli.command {
+        Command::Scrub(s) => s.run()?,
         Command::Skill => {
             print!("{}", include_str!("../skills/rl-studio/SKILL.md"));
             return Ok(None);

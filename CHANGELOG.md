@@ -1,5 +1,10 @@
 # Changes
 
+## 0.1.0-alpha.2
+
+- Count common personal identifiers locally and optionally save a new two-field copy for manual review. This screening step cannot certify anonymity.
+- Define how to collect approved workplace scenarios and recognize contributors.
+
 ## 0.1.0-alpha.1
 
 - Practice routing decisions in five industries and learn through four short exercises.

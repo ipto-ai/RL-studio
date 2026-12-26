@@ -1,10 +1,10 @@
 [package]
 name = "rl-studio"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 edition = "2024"
 license = "MIT"
 authors = ["Dipankar Sarkar", "IPTO contributors"]
-description = "Build and evaluate local contextual bandit environments from labeled datasets"
+description = "Turn approved data into practice decisions and check how well an agent handles new cases."
 
 [workspace]
 members = ["src-tauri"]
@@ -14,8 +14,15 @@ default-members = ["."]
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 csv = "1"
+regex = "1"
 dmt-cli = { version = "=0.1.0-alpha.1", registry = "ipto" }
 rmcp = { version = "3.17", features = ["transport-io"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_SystemServices"] }
+
+[dev-dependencies]
+tempfile = "3"

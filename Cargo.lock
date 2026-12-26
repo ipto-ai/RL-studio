@@ -2930,21 +2930,24 @@ dependencies = [
 
 [[package]]
 name = "rl-studio"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "anyhow",
  "clap",
  "csv",
  "dmt-cli",
+ "regex",
  "rmcp",
  "serde",
  "serde_json",
+ "tempfile",
  "tokio",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "rl-studio-desktop"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "rfd",
  "rl-studio",

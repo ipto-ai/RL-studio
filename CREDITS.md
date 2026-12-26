@@ -2,6 +2,8 @@
 
 **Dipankar Sarkar** — project direction and initial release, [v0.1.0-alpha.1](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.1). The initial release was developed with AI assistance.
 
+**0.1.0-alpha.2** — Dipankar Sarkar, project direction. AI-assisted implementation and synthetic tests for [local PII screening](docs/scrub.md).
+
 ## Credit for each release
 
 1. **Name your contribution.** In a PR or issue, add `Credit: preferred name or @handle | role | what changed | public link`. Use a pseudonym, request a team credit, or write `Credit: anonymous`. No legal name, affiliation or personal data is needed.

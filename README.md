@@ -30,6 +30,8 @@ Read [the learning guide](docs/learning.md) and [what labs and data buyers look 
 
 ## Use your own data
 
+**Screen sensitive fields first.** Run `rl-studio scrub authorized.csv` for local counts. [Review the limitations and export steps](docs/scrub.md). This optional command does not run automatically during import. Review the result for residual identifiers and distorted decisions. A changed file needs its own DMT offer. The [collector roadmap](docs/collectors.md) covers Slack, QuickBooks and other proposed sources.
+
 1. Prepare a labeled UTF-8 CSV with headers or JSONL with string fields. Each row supplies one observation and its correct action. Use 2–64 actions, at least two distinct examples per action, at most 50,000 rows and 8 MiB. Keep observations under 16 KiB and action names within 128 bytes. Remove duplicates, identifiers and clues that give away the answer.
 2. For a DMT delivery, keep the exact original file and its offer from [desktop](https://github.com/ipto-ai/dmt), [mobile](https://github.com/ipto-ai/dmt-mobile) or [DMT CLI](https://github.com/ipto-ai/dmt-cli). Review the license, purpose and training permission independently. A match only verifies bytes and declared statistics.
 3. Choose **Import data**, map the two fields and confirm local training rights. Select the file and matching offer. To practice, use `examples/medical.csv` and `examples/medical-offer.json`. For a standalone dataset, uncheck DMT verification.
