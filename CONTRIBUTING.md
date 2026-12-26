@@ -1,5 +1,7 @@
 # Contributing to RL-studio
 
+Include `Credit: preferred name or @handle | role | what changed | public link` or request anonymity. See [how we credit authors, reviewers, testers and data contributors](CREDITS.md).
+
 Pick an [open issue](https://github.com/ipto-ai/RL-studio/issues), comment with your approach and link it in a focused PR. Include an example of the user outcome, OS, test commands and results. Keep product descriptions focused on what the user can accomplish.
 
 Use only synthetic fixtures. Never post personal data, local paths, DMT contacts, session links or private agent configuration. Preserve explicit training permission, field selection and the separation between observations and answers.

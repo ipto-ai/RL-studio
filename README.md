@@ -103,4 +103,4 @@ npm run dev
 
 `npm run build` packages the desktop app. `cargo build --release` builds the CLI. The [workflow](.github/workflows/check.yml) covers Windows x64, Linux x64 and both Mac architectures. Alpha builds are unsigned.
 
-Maintainers: Dipankar Sarkar and IPTO contributors.
+Maintainers: Dipankar Sarkar and IPTO contributors. [How to receive credit](CREDITS.md).
