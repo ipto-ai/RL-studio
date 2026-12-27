@@ -6,6 +6,8 @@
   <a href="https://github.com/ipto-ai/RL-studio/releases">Downloads</a> · <a href="#learn-by-doing">Learn RL</a> · <a href="#use-your-own-data">Import data</a> · <a href="#connect-your-assistant">Agent setup</a> · <a href="CONTRIBUTING.md">Contribute</a>
 </div>
 
+[Changelog](CHANGELOG.md) · [Release plan](RELEASES.md) · Related resources: [RL Environments](https://github.com/ipto-ai/awesome-rl-environments#readme) · [Agent Evaluation](https://github.com/ipto-ai/awesome-agent-evaluation#readme)
+
 ![Software engineering sandbox, training reward and held-out results](sandbox.png)
 
 ## Learn by doing

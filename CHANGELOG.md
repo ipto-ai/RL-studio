@@ -1,11 +1,17 @@
 # Changes
 
-## 0.1.0-alpha.2
+[Release plan](RELEASES.md) · [Published releases](https://github.com/ipto-ai/RL-studio/releases)
+
+## Unreleased
+
+- Added a clean-install bandit lesson and an opt-in comparison of the CLI baseline against two MCP Inspector runs.
+
+## [v0.1.0-alpha.2](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.2) — 2026-12-26
 
 - Count common personal identifiers locally and optionally save a new two-field copy for manual review. This screening step cannot certify anonymity.
 - Define how to collect approved workplace scenarios and recognize contributors.
 
-## 0.1.0-alpha.1
+## [v0.1.0-alpha.1](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.1) — 2026-12-26
 
 - Practice routing decisions in five industries and learn through four short exercises.
 - Create reproducible one-step training tasks from approved CSV and JSONL data.
