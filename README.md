@@ -8,6 +8,8 @@
 
 [Changelog](CHANGELOG.md) · [Release plan](RELEASES.md) · Related resources: [RL Environments](https://github.com/ipto-ai/awesome-rl-environments#readme) · [Agent Evaluation](https://github.com/ipto-ai/awesome-agent-evaluation#readme)
 
+[Shared IPTO roadmap](https://github.com/ipto-ai/.github/blob/main/ROADMAP.md#one-delivery-across-11-projects) · [Reproduce the finance replay with RLPack](https://github.com/ipto-ai/RL-studio/issues/96) · [Ten replay results](https://github.com/ipto-ai/rlpack/blob/main/bench/studio.json)
+
 **Already using ChatGPT or Claude at work?** Connect your organization's approved MCP servers in the same conversation and [add RL-studio to generate scenarios](#generate-scenarios-with-your-organizations-mcp-servers). Turn a purchasing rule and a receiving policy into fictional invoice decisions, check the examples and review them with a specialist before training.
 
 ![Software engineering sandbox, training reward and held-out results](sandbox.png)
