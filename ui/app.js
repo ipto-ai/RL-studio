@@ -1,5 +1,24 @@
 const $ = (id) => document.getElementById(id),
   invoke = window.__TAURI__.core.invoke;
+if (window.__TAURI__.window) {
+  const desktop = window.__TAURI__.window.getCurrentWindow();
+  const toggle = $("maximize");
+  async function syncSize() {
+    const maximized = await desktop.isMaximized();
+    toggle.title = maximized ? "Restore" : "Maximize";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.querySelector("path").setAttribute(
+      "d",
+      maximized ? "M2 5h9v9H2zM5 5V2h9v9h-3" : "M3 3h10v10H3z",
+    );
+  }
+  $("minimize").onclick = () => desktop.minimize();
+  toggle.onclick = () => desktop.toggleMaximize();
+  $("close-window").onclick = () => desktop.close();
+  $("window-controls").hidden = false;
+  window.addEventListener("resize", syncSize);
+  syncSize();
+}
 const titles = [
   "Resolve clinic requests",
   "Review invoice exceptions",

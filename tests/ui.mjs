@@ -42,9 +42,24 @@ try {
       ),
     );
   });
-  await p.addInitScript(
-    () => (window.__TAURI__ = { core: { invoke: window.bridge } }),
-  );
+  await p.addInitScript(() => {
+    window.commands = [];
+    let maximized = false;
+    const desktop = {
+      isMaximized: async () => maximized,
+      minimize: () => window.commands.push("minimize"),
+      toggleMaximize() {
+        window.commands.push("toggle");
+        maximized = !maximized;
+        window.dispatchEvent(new Event("resize"));
+      },
+      close: () => window.commands.push("close"),
+    };
+    window.__TAURI__ = {
+      core: { invoke: window.bridge },
+      window: { getCurrentWindow: () => desktop },
+    };
+  });
   await p.goto(pathToFileURL("ui/index.html").href);
   p.setDefaultTimeout(8000);
   const click = (sel) => p.locator(sel).click();
@@ -84,6 +99,13 @@ try {
   await p.getByText("NO DATASET").waitFor();
   assert.ok(await p.locator("#save").isDisabled());
   await p.setViewportSize({ width: 880, height: 680 });
+  await p.locator('header[data-tauri-drag-region="deep"]').waitFor();
+  for (const name of ["Minimize", "Maximize", "Restore", "Close window"]) {
+    await p.getByRole("button", { name, exact: true }).click();
+  }
+  assert.deepEqual(await p.evaluate(() => window.commands), [
+    "minimize", "toggle", "toggle", "close",
+  ]);
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );

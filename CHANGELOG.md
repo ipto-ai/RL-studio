@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Removed the desktop title bar. Drag or double-click the workspace header and use its buttons to minimize, maximize, restore or close the window.
+
 - Added a clean-install bandit lesson and an opt-in comparison of the CLI baseline against two MCP Inspector runs.
 
 ## [v0.1.0-alpha.2](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.2) — 2026-12-26

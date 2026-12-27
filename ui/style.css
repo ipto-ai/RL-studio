@@ -103,6 +103,50 @@ header {
 header button {
   font-size: 12px;
 }
+[data-tauri-drag-region] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+header:has(#window-controls:not([hidden])) {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #f5f7f4;
+  padding-right: 12px;
+}
+#crumb {
+  margin-right: auto;
+}
+#window-controls:not([hidden]) {
+  display: flex;
+  border-left: 1px solid #cfdbd7;
+  padding-left: 9px;
+  margin-left: 16px;
+}
+#window-controls button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+}
+#window-controls svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+#window-controls button:hover {
+  background: #dcece5;
+}
+#window-controls #close-window:hover {
+  background: #bd273a;
+  color: white;
+}
 section,
 #status {
   width: 90%;
