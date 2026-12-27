@@ -155,6 +155,7 @@ pub async fn ai_clients() -> Result<Vec<&'static str>, String> {
 #[tauri::command]
 pub fn ai_link(destination: &str) -> Result<(), String> {
     let url = match destination {
+        "scenarios" => "https://github.com/ipto-ai/RL-studio/blob/main/docs/scenario-mcp.md",
         "opencode" => "https://opencode.ai/docs/mcp-servers/",
         "claude" => "https://modelcontextprotocol.io/docs/develop/connect-local-servers",
         "chatgpt" => "https://chatgpt.com/download/",

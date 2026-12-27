@@ -172,6 +172,18 @@ fn validate_csv(text: &str) -> Result<()> {
     Ok(())
 }
 
+pub(crate) fn check_scenario_fields<'a>(fields: impl Iterator<Item = &'a str>) -> Result<()> {
+    let mut filter = Filter::new(None)?;
+    for field in fields {
+        filter.redact(field, 1024)?;
+        ensure!(
+            filter.counts.values().all(|n| *n == 0),
+            "Remove possible identifiers, links or contact details"
+        );
+    }
+    Ok(())
+}
+
 struct Filter {
     rules: Vec<(&'static str, Regex)>,
     counts: BTreeMap<&'static str, usize>,

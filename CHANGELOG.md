@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Added `scenario-mcp` for Claude and workspace-managed ChatGPT connections. The separate `scenario_generate` tool turns fictional decisions into structurally checked JSONL for human review over stdio or loopback Streamable HTTP.
+
 - Settings detects common OpenCode, Claude and ChatGPT installations and offers MCP setup instructions and a copyable baseline explanation prompt.
 
 - Added Settings for Clowd desktop and Mullama CLI, with setup links, model discovery and optional explanations of baseline rewards and held-out accuracy using aggregate statistics.

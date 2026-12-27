@@ -254,7 +254,20 @@
         </p>
       </section>
       <section id="agents" hidden>
-        <h1>Agent setup</h1>
+          <h1>Agent setup</h1>
+          <article>
+            <h2>Generate scenarios with your organization’s tools</h2>
+            <p>Connect approved MCP sources in Claude or ChatGPT. Ask for fictional cases based on a policy, review them, then use RL-studio’s <code>scenario_generate</code> tool. Keep real records and identifiers out of the request.</p>
+            <details>
+              <summary>Connect the scenario server</summary>
+              <p>Claude Desktop or Claude Code: add the RL-studio CLI as a local MCP server with the single argument <code>scenario-mcp</code>.</p>
+              <p>ChatGPT web: have your workspace admin connect an approved Secure MCP Tunnel or authenticated HTTPS gateway to the private endpoint printed by:</p>
+              <pre>rl-studio scenario-mcp --http-port 8765</pre>
+              <p>Keep the port private. The local listener has no built-in authentication.</p>
+              <button id="scenario-guide">Open setup guide ↗</button>
+            </details>
+            <p>Ask for two Pay and two Hold cases. Check the returned JSONL with a specialist. Structural checks cannot establish consent or correct labels. Save the reviewed file and use Import data with context and action.</p>
+          </article>
         <article>
             <h2>Connect a local assistant</h2>
             <button data-page="settings">Detect assistants and see setup guides</button>

@@ -8,6 +8,8 @@
 
 [Changelog](CHANGELOG.md) · [Release plan](RELEASES.md) · Related resources: [RL Environments](https://github.com/ipto-ai/awesome-rl-environments#readme) · [Agent Evaluation](https://github.com/ipto-ai/awesome-agent-evaluation#readme)
 
+**Already using ChatGPT or Claude at work?** Connect your organization's approved MCP servers in the same conversation and [add RL-studio to generate scenarios](#generate-scenarios-with-your-organizations-mcp-servers). Turn a purchasing rule and a receiving policy into fictional invoice decisions, check the examples and review them with a specialist before training.
+
 ![Software engineering sandbox, training reward and held-out results](sandbox.png)
 
 ## Learn by doing
@@ -30,7 +32,27 @@ Read [the learning guide](docs/learning.md) and [what labs and data buyers look 
 
 ![Interactive lesson](learn.png)
 
+## Reproduce the book experiment
+
+In [Chapter 9 of *The Data Merchants*](https://github.com/ipto-ai/the-data-merchants#try-chapter-9-with-the-tools), an AI lab asks whether it should buy more invoice decisions. Try **Sandbox → Finance → 12 epochs → Run baseline**, or run this from the extracted CLI package:
+
+```sh
+rl-studio train examples/finance.csv --epochs 12 --allow-training
+```
+
+| Measure | Book run | What to ask |
+| --- | --- | --- |
+| Distinct training cases | 36 | Which invoice exceptions are missing? |
+| Training decisions | 432 | How much practice came from repeating those 36 cases? |
+| Held-out decisions | 9 of 12 correct | Would the three mistakes cause a duplicate payment or delay a legitimate one? |
+
+Always choosing one action gets 3 of 12 correct on this balanced split. One changed answer moves accuracy by 8.3 percentage points. The cases are public and fictional. A purchasing decision needs fresh cases and a way to measure the cost of each mistake.
+
+To test the delivery too, [prepare a DMT offer](https://github.com/ipto-ai/dmt#prepare-the-delivery-from-the-data-merchants) and [verify it with DMT CLI](https://github.com/ipto-ai/dmt-cli#check-the-delivery-from-the-data-merchants). Follow [Use your own data](#use-your-own-data) with the same original CSV, `context` and `action`. Keep the explanation in `rationale` hidden from the policy.
+
 ## Explain a baseline with local AI
+
+The local AI and assistant detection settings below are available in [builds from main](#build-locally). The alpha.2 packages include the finance exercise and CLI agent setup.
 
 In the desktop app, open **Settings → Local AI** and choose a server on this computer:
 
@@ -85,7 +107,21 @@ These are simulated policy decisions. Each `ipto.trace.v1` line records the poli
 
 The default log omits text. CLI `--include-text` adds the observation and selected action, which may be sensitive. Keep the evaluation split private. For an authorized buyer, agree on an index mapping or a text-inclusive pilot. Review rights separately and draft an offer in DMT for the reviewed log. There is no automatic publication, payout or buyer connection.
 
+## Generate scenarios with your organization's MCP servers
+
+Available from **main** (`cargo build --locked`, then use `target/debug/rl-studio` or `rl-studio.exe`). The alpha.2 release has the fixed-file sandbox server only.
+
+1. In **Claude** or **ChatGPT**, connect the approved MCP sources you need, such as purchasing policies and receiving procedures. Give the assistant read-only access to the minimum required material. The assistant combines sources; RL-studio never signs in to those systems.
+2. [Add the RL-studio scenario server](docs/scenario-mcp.md) alongside them. Claude Desktop and Claude Code can start `rl-studio scenario-mcp` directly. For supported ChatGPT web workspaces, an admin connects `rl-studio scenario-mcp --http-port 8765` through an approved Secure MCP Tunnel or authenticated HTTPS gateway.
+3. Try the following prompt. Review the policy summary and each proposed case before sharing it with the tool.
+
+> Compare the approved purchasing and receiving rules. Cite the policy sections in the chat. Invent six invoice decisions, three Pay and three Hold, using only fictional facts. Include a reminder for a paid shipment and a similar bill for a separate delivery. Show me the facts, proposed actions and reasons. Wait for my approval, then call `scenario_generate` with only the fictional cases. Return the JSONL unchanged.
+
+The tool checks for missing fields, duplicate contexts, common identifiers, some explicit answer leaks and enough examples to split each action. **A structurally valid scenario still needs a human verdict.** Check the policy interpretation, privacy, permissions and near-duplicates. Save the reviewed JSONL and [import it](#use-your-own-data) with `context` and `action`. `rationale` stays outside the policy input. The tool does not save or train automatically.
+
 ## Connect your assistant
+
+Use this separate server to inspect or train on a file you have already reviewed.
 
 Run one command and merge the printed settings into the indicated file. Paths are local and may be sensitive. Keep the configuration private.
 

@@ -35,6 +35,8 @@ class LocalAISettings extends HTMLElement {
       </fieldset>
       <div class="ai-guide" id="ai-clients">
         <h3>Assistant integrations</h3>
+        <p>To generate fictional scenarios using your organization’s approved MCP sources in ChatGPT or Claude, open Agent setup or read the connection guide.</p>
+        <button data-link="scenarios">Scenario MCP guide ↗</button>
         <p>Local installation checks look for apps and commands in common locations. A client may still use cloud models. No account access, automatic sharing or configuration changes.</p>
         <button id="ai-rescan">Check again</button>
         <span id="ai-scan" role="status"></span>

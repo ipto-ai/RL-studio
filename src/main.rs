@@ -9,6 +9,7 @@ use rmcp::{
 };
 use serde_json::{Value, json};
 use std::{path::PathBuf, sync::Arc};
+mod scenarios;
 mod scrub;
 #[derive(Parser)]
 #[command(version, about)]
@@ -69,6 +70,12 @@ enum Command {
     },
     /// Start the agent server for one fixed source
     Mcp(Server),
+    /// Generate checked fictional scenarios from assistant inputs, without file access.
+    ScenarioMcp {
+        /// Serve Streamable HTTP on 127.0.0.1 instead of stdio (0 selects a free port).
+        #[arg(long)]
+        http_port: Option<u16>,
+    },
     /// Print a client configuration without changing any settings
     McpConfig {
         #[command(flatten)]
@@ -187,6 +194,10 @@ async fn run() -> Result<Option<Value>> {
     };
     Ok(Some(match cli.command {
         Command::Scrub(s) => s.run()?,
+        Command::ScenarioMcp { http_port } => {
+            scenarios::serve(http_port).await?;
+            return Ok(None);
+        }
         Command::Skill => {
             print!("{}", include_str!("../skills/rl-studio/SKILL.md"));
             return Ok(None);

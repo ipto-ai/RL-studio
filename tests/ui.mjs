@@ -8,9 +8,14 @@ try {
   let data = [];
   const errors = [];
   let sent;
+  let guide;
   p.on("pageerror", (e) => errors.push(e.message));
   await p.exposeFunction("bridge", (name, args) => {
     if (name === "clear") return;
+    if (name === "ai_link") {
+      guide = args.destination;
+      return;
+    }
     if (name === "ai_clients") return ["Claude Desktop", "ChatGPT"];
     if (name === "ai_models") return ["local-test-model"];
     if (name === "ai_advice") {
@@ -107,6 +112,10 @@ try {
   await p.getByText(/CASE 2 OF 36/).waitFor();
   await click("nav [data-page=academy]");
   await p.locator("#academy h1").waitFor();
+  await click("nav [data-page=agents]");
+  await click("#agents details summary");
+  await click("#scenario-guide");
+  assert.equal(guide, "scenarios");
   await click("nav [data-page=traces]");
   assert.equal(await p.locator("#decisions").textContent(), "432");
   await click("#trace-save");

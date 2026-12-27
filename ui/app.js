@@ -338,6 +338,8 @@ $("next").onclick = () => {
   lesson();
   if (!step) load(0);
 };
+$("scenario-guide").onclick = () =>
+  invoke("ai_link", { destination: "scenarios" }).catch((e) => ($("status").textContent = String(e)));
 $("host").onchange = () => {
   const host = $("host").value;
   $("command").textContent =
