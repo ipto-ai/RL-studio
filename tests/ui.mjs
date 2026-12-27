@@ -7,9 +7,15 @@ try {
   const p = await browser.newPage({ viewport: { width: 1200, height: 820 } });
   let data = [];
   const errors = [];
+  let sent;
   p.on("pageerror", (e) => errors.push(e.message));
   await p.exposeFunction("bridge", (name, args) => {
     if (name === "clear") return;
+    if (name === "ai_models") return ["local-test-model"];
+    if (name === "ai_advice") {
+      sent = args;
+      return "Use more held-out cases.";
+    }
     if (name === "practice")
       return JSON.parse(
         execFileSync(
@@ -70,6 +76,21 @@ try {
     await p.getByText(/Held out: .* of 12/).waitFor();
   }
   if (process.env.SCREENSHOTS) await p.screenshot({ path: "sandbox.png" });
+  assert.equal(sent, undefined);
+  await click("nav [data-page=settings]");
+  assert.equal(await p.locator("#ai-port").inputValue(), "11435");
+  await p.locator("#ai-runtime").selectOption("mullama");
+  await click("#ai-check");
+  await p.getByText(/Connected · 1 model/).waitFor();
+  await click("nav [data-page=studio]");
+  await click("#explain");
+  await p.getByText(/Use more held-out cases/).waitFor();
+  assert.equal(sent.port, 8080);
+  assert.equal(sent.model, "local-test-model");
+  assert.deepEqual(Object.keys(sent.stats).sort(), [
+    "actions", "correct", "decisions", "epochs", "evaluated", "finalReward", "train",
+  ]);
+  assert.deepEqual(sent.stats, JSON.parse(await p.locator("#ai-stats").textContent()));
   await click("nav [data-page=practice]");
   await click("#options button:first-child");
   await p.getByText(/Decisions: 1/).waitFor();
@@ -97,6 +118,7 @@ try {
   await p.getByText("DMT DELIVERY VERIFIED").waitFor();
   await click("#clear");
   await p.getByText("NO DATASET").waitFor();
+  assert.equal(await p.locator("#ai-result").textContent(), "");
   assert.ok(await p.locator("#save").isDisabled());
   await p.setViewportSize({ width: 880, height: 680 });
   await p.locator('header[data-tauri-drag-region="deep"]').waitFor();

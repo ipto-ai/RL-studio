@@ -33,6 +33,9 @@ const tasks = [
   "Weigh conflicting deadlines, approvals and purchasing requirements.",
   "Use test results, rollout metrics and incident reports to decide whether to ship.",
 ];
+const ai = $("local-ai");
+ai.invoke = invoke;
+ai.addEventListener("runtime-change", () => ($("ai-result").textContent = ""));
 let ready = false,
   busy = false;
 function page(id) {
@@ -56,7 +59,7 @@ async function job(fn) {
   if (busy) return;
   busy = true;
   $("status").textContent = "Working locally…";
-  document.querySelector("main").inert = true;
+  document.querySelectorAll("main > section, #clear").forEach((el) => (el.inert = true));
   document.querySelector("aside").inert = true;
   try {
     await fn();
@@ -66,12 +69,15 @@ async function job(fn) {
     $("status").textContent = String(e);
   } finally {
     busy = false;
-    document.querySelector("main").inert = false;
+    document.querySelectorAll("main > section, #clear").forEach((el) => (el.inert = false));
     document.querySelector("aside").inert = false;
   }
 }
-let lastEpochs = 0;
+let lastEpochs = 0, runStats = null;
 function reset() {
+  runStats = null;
+  $("explanation-panel").hidden = true;
+  $("ai-stats").textContent = $("ai-result").textContent = "";
   lastEpochs = 0;
   $("trace-title").textContent = "Run a baseline first";
   $("trace-save").disabled = true;
@@ -164,6 +170,18 @@ $("run").onclick = () =>
   job(async () => {
     const r = await invoke("train", { epochs: +$("epochs").value });
     lastEpochs = r.mean_rewards.length;
+    runStats = {
+      train: Number($("count").textContent),
+      actions: Number($("actions").textContent),
+      epochs: lastEpochs,
+      decisions: r.decisions,
+      evaluated: r.evaluated,
+      correct: r.correct,
+      finalReward: r.mean_rewards.at(-1),
+    };
+    $("ai-stats").textContent = JSON.stringify(runStats, null, 2);
+    $("ai-result").textContent = "";
+    $("explanation-panel").hidden = false;
     $("trace-title").textContent =
       $("title").textContent + " · " + lastEpochs + " epochs";
     for (const key of ["hits", "decisions", "exploration"])
@@ -181,6 +199,17 @@ $("run").onclick = () =>
     $("seed").textContent = `${r.mean_rewards.length} EPOCHS · SEED ${r.seed}`;
     $("score").textContent =
       `Held out: ${r.correct} of ${r.evaluated} correct · Final reward ${r.mean_rewards.at(-1).toFixed(2)}`;
+  });
+$("explain").onclick = () =>
+  job(async () => {
+    if (!runStats) return;
+    $("ai-result").textContent = "Asking the local model…";
+    try {
+      const text = await ai.explain(runStats);
+      $("ai-result").textContent = `Check this interpretation against the results: ${text}`;
+    } catch (error) {
+      $("ai-result").textContent = String(error);
+    }
   });
 $("trace-save").onclick = () =>
   job(async () => {

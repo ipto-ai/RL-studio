@@ -2,6 +2,26 @@
 use rl_studio::{SAMPLES, Sandbox, build, read, save};
 use serde_json::Value;
 use std::sync::{Arc, Mutex};
+mod local_ai;
+
+fn advice_prompt(stats: &Value) -> Result<String, String> {
+    let fields = stats.as_object().ok_or("Expected training statistics")?;
+    let keys = [
+        "train",
+        "actions",
+        "epochs",
+        "decisions",
+        "evaluated",
+        "correct",
+        "finalReward",
+    ];
+    if fields.len() != keys.len() || !keys.iter().all(|k| stats[*k].is_number()) {
+        return Err("Unexpected baseline field".into());
+    }
+    Ok(format!(
+        "Explain this one-step contextual bandit baseline to a beginner in three short sentences. Rewards are +1 or -1. Contrast final epoch training reward with held-out accuracy, mention uncertainty, and suggest one next experiment. Do not infer anything about individual cases. Counts and reward: {stats}"
+    ))
+}
 type Workspace = Mutex<Option<Arc<Sandbox>>>;
 fn current(state: &Workspace) -> Result<Arc<Sandbox>, String> {
     state
@@ -109,6 +129,9 @@ fn main() {
     tauri::Builder::default()
         .manage(Workspace::default())
         .invoke_handler(tauri::generate_handler![
+            local_ai::ai_models,
+            local_ai::ai_advice,
+            local_ai::ai_link,
             clear,
             load,
             train,

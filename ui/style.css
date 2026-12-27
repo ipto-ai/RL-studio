@@ -11,6 +11,9 @@ body {
 }
 aside {
   position: fixed;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
   inset: 0 auto 0 0;
   width: 210px;
   background: #112f30;
@@ -21,7 +24,7 @@ aside h2 {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin-bottom: 48px;
+  margin-bottom: 30px;
 }
 img {
   width: 42px;
@@ -68,7 +71,7 @@ nav button {
   border-color: transparent;
   color: #d0e3df;
   margin-bottom: 6px;
-  padding: 13px;
+  padding: 11px;
 }
 nav button.active,
 nav button:hover {
@@ -76,8 +79,8 @@ nav button:hover {
   color: #aeffce;
 }
 footer {
-  position: absolute;
-  bottom: 16px;
+  margin-top: auto;
+  padding-top: 14px;
   padding-left: 12px;
   color: #aff0c7;
   font-size: 13px;
@@ -295,5 +298,18 @@ button:focus-visible {
   line-height: 1.6;
 }
 #status {
+  overflow-wrap: anywhere;
+}
+#explanation-panel {
+  margin-top: 18px;
+}
+#explanation-panel details {
+  margin: 12px 0;
+}
+#explanation-panel summary {
+  cursor: pointer;
+}
+#ai-result {
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

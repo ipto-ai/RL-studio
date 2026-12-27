@@ -30,6 +30,17 @@ Read [the learning guide](docs/learning.md) and [what labs and data buyers look 
 
 ![Interactive lesson](learn.png)
 
+## Explain a baseline with local AI
+
+In the desktop app, open **Settings → Local AI** and choose a server on this computer:
+
+- [Download Clowd](https://github.com/local-llm-net/clowd/releases/latest), load a chat model and [start the API server](https://github.com/local-llm-net/clowd/blob/main/documentation/docs/guides/local-tools.md) on port `11435`. Clowd uses its loaded model.
+- [Install Mullama CLI](https://github.com/local-llm-net/mullama#install) and run `mullama serve --model llama3.2:1b` on port `8080`. This example may download model weights.
+
+Enter a token if required, then **Check connection** and select a chat model. The app remembers the runtime, port and model locally. Re-enter tokens each session. Only connect to a trusted server: requests go to `127.0.0.1`, but the server can log or forward them.
+
+Run a baseline in **Sandbox**. Expand **What the model receives** to inspect the counts and final mean reward. **Explain this run** asks the model to interpret training reward and held-out accuracy and suggest an experiment. Examples, labels and identifiers stay out of the prompt. Check the explanation against the measured results. Training and grading work without AI.
+
 ## Use your own data
 
 **Screen sensitive fields first.** Run `rl-studio scrub authorized.csv` for local counts. [Review the limitations and export steps](docs/scrub.md). This optional command does not run automatically during import. Review the result for residual identifiers and distorted decisions. A changed file needs its own DMT offer. The [collector roadmap](docs/collectors.md) covers Slack, QuickBooks and other proposed sources.
