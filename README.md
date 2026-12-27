@@ -41,6 +41,12 @@ Enter a token if required, then **Check connection** and select a chat model. Th
 
 Run a baseline in **Sandbox**. Expand **What the model receives** to inspect the counts and final mean reward. **Explain this run** asks the model to interpret training reward and held-out accuracy and suggest an experiment. Examples, labels and identifiers stay out of the prompt. Check the explanation against the measured results. Training and grading work without AI.
 
+### OpenCode, Claude and ChatGPT
+
+Open **Settings → Assistant integrations** to check common installation locations or rescan. Expand **OpenCode** for the V2 `mcp.servers` example or **Claude** for Desktop and Claude Code instructions. Extract the [RL-studio CLI](https://github.com/ipto-ai/RL-studio/releases/latest), use its synthetic `examples/medical.csv` and replace both paths. Ask the assistant to call `sandbox_inspect`. The example permits training; use only authorized files. A client can send results to its provider.
+
+For **ChatGPT**, run a baseline, return to Settings and review the manual prompt before copying it into a chat. It contains aggregate results and excludes examples and answers. Detection is best effort and never connects accounts.
+
 ## Use your own data
 
 **Screen sensitive fields first.** Run `rl-studio scrub authorized.csv` for local counts. [Review the limitations and export steps](docs/scrub.md). This optional command does not run automatically during import. Review the result for residual identifiers and distorted decisions. A changed file needs its own DMT offer. The [collector roadmap](docs/collectors.md) covers Slack, QuickBooks and other proposed sources.

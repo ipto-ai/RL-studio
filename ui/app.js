@@ -39,6 +39,7 @@ ai.addEventListener("runtime-change", () => ($("ai-result").textContent = ""));
 let ready = false,
   busy = false;
 function page(id) {
+  if (id === "settings") ai.showClients(runStats);
   document
     .querySelectorAll("main > section")
     .forEach((s) => (s.hidden = s.id !== id));
@@ -75,6 +76,7 @@ async function job(fn) {
 }
 let lastEpochs = 0, runStats = null;
 function reset() {
+  $("ai-prompt").value = "";
   runStats = null;
   $("explanation-panel").hidden = true;
   $("ai-stats").textContent = $("ai-result").textContent = "";

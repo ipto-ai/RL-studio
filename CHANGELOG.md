@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Settings detects common OpenCode, Claude and ChatGPT installations and offers MCP setup instructions and a copyable baseline explanation prompt.
+
 - Added Settings for Clowd desktop and Mullama CLI, with setup links, model discovery and optional explanations of baseline rewards and held-out accuracy using aggregate statistics.
 
 - Removed the desktop title bar. Drag or double-click the workspace header and use its buttons to minimize, maximize, restore or close the window.

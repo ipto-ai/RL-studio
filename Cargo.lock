@@ -2978,6 +2978,7 @@ dependencies = [
 name = "rl-studio-desktop"
 version = "0.1.0-alpha.2"
 dependencies = [
+ "dirs",
  "open",
  "reqwest",
  "rfd",
@@ -2985,6 +2986,7 @@ dependencies = [
  "serde_json",
  "tauri",
  "tauri-build",
+ "windows",
 ]
 
 [[package]]

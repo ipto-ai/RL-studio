@@ -11,6 +11,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   await p.exposeFunction("bridge", (name, args) => {
     if (name === "clear") return;
+    if (name === "ai_clients") return ["Claude Desktop", "ChatGPT"];
     if (name === "ai_models") return ["local-test-model"];
     if (name === "ai_advice") {
       sent = args;
@@ -78,6 +79,13 @@ try {
   if (process.env.SCREENSHOTS) await p.screenshot({ path: "sandbox.png" });
   assert.equal(sent, undefined);
   await click("nav [data-page=settings]");
+  await p.getByText("Detected: ChatGPT").waitFor();
+  assert.equal(await p.locator("#ai-opencode").textContent(), "Not detected");
+  const config = JSON.parse(await p.locator("#ai-claude-config").textContent());
+  assert.deepEqual(config.mcpServers["rl-studio"].args,
+    ["mcp", "/path/to/medical.csv", "--allow-training"]);
+  const prompt = await p.locator("#ai-prompt").inputValue();
+  assert(prompt.endsWith(JSON.stringify(JSON.parse(await p.locator("#ai-stats").textContent()))));
   assert.equal(await p.locator("#ai-port").inputValue(), "11435");
   await p.locator("#ai-runtime").selectOption("mullama");
   await click("#ai-check");
@@ -119,6 +127,8 @@ try {
   await click("#clear");
   await p.getByText("NO DATASET").waitFor();
   assert.equal(await p.locator("#ai-result").textContent(), "");
+  await click("nav [data-page=settings]");
+  assert(await p.locator("#ai-copy").isDisabled());
   assert.ok(await p.locator("#save").isDisabled());
   await p.setViewportSize({ width: 880, height: 680 });
   await p.locator('header[data-tauri-drag-region="deep"]').waitFor();
