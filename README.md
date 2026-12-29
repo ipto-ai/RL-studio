@@ -34,6 +34,18 @@ Read [the learning guide](docs/learning.md) and [what labs and data buyers look 
 
 ![Interactive lesson](learn.png)
 
+## Supplier Network
+
+In [desktop builds from source](#build-locally), open **Network** to describe an **RL environment**, **Agent trajectories** (a dataset) or **Evaluations** (a service). These templates suggest editable fields. Nothing is read from your sandbox, practice history or traces. Training and lessons work offline, and startup never connects to the Network.
+
+1. **Connect to Network** checks your session. If prompted, enter the displayed code in the official workspace in your browser and approve only your own device. Cancel or leave the page to stop waiting.
+2. Check **Profile**, select a listing template, then review the metadata preview. **Create draft** sends the displayed fields to your IPTO workspace. Under **Listings**, review the saved draft and choose **Submit for review** separately. Complete any missing details in the browser.
+3. Browse **Matches** and preview a response with an optional listing and price. Track **Responses**, **Drives**, **Offers** and **Orders**. **Refresh** checks for offers and shows an in-app alert. Use the workspace links to answer invitations, decide on offers or manage orders.
+
+Keep examples, personal information, secrets and trace contents out of your text. The page never attaches local data. Clearing the sandbox leaves the Network account and listings intact; use **Sign out** to disconnect this desktop session.
+
+For terminal access in a source build, run `rl-studio network login`, then `rl-studio network me` and `rl-studio network requests`. Run `rl-studio network --help` for the other [shared commands and metadata formats](https://github.com/ipto-ai/dmt-cli#ipto-network-source-builds). Writes require `--confirm`. The CLI uses its own OS credential entry and supports `IPTO_NETWORK_ENV=local`, `test` or `next-test`; the default is production. `rl-studio network logout` disconnects the CLI. Network commands require the supplier API rollout and stay separate from the sandbox's MCP tools.
+
 ## Reproduce the book experiment
 
 In [Chapter 9 of *The Data Merchants*](https://github.com/ipto-ai/the-data-merchants#try-chapter-9-with-the-tools), an AI lab asks whether it should buy more invoice decisions. Try **Sandbox → Finance → 12 epochs → Run baseline**, or run this from the extracted CLI package:
@@ -151,6 +163,8 @@ The `ipto.bandit.v1` JSON stores `train` and `evaluation` arrays. Each entry con
 ## Build locally
 
 Install stable Rust, Node 24, Chrome for tests and [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). Run from the repository root so Cargo sees the IPTO registry.
+
+After `npm ci`, run `node tests/supplier-network.mjs` to check the supplier UI with a mocked desktop bridge and no external services.
 
 ```sh
 npm ci

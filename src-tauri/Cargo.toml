@@ -13,7 +13,9 @@ windows = { version = "0.62", features = ["Management_Deployment", "ApplicationM
 [dependencies]
 dirs = "7"
 open = "5"
-reqwest = { version = "0.13", default-features = false, features = ["json"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls"] }
+keyring = { version = "3.6", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust", "vendored"] }
+tokio = { version = "1", features = ["rt", "sync"] }
 rl-studio = { path = ".." }
 tauri = { version = "2", features = [] }
 rfd = "0.15"
