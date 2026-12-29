@@ -1,0 +1,19 @@
+context,action,rationale
+po=PO-A po_cents=12500 invoice_po=PO-A invoice_cents=12500,Matched paperwork,The reference and both amounts agree.
+po=PO-A po_cents=12500 invoice_po=PO-A invoice_cents=12501,Amount mismatch,The invoice is one cent above the referenced order.
+po=PO-A po_cents=12500 invoice_po=- invoice_cents=12500,Missing reference,The amount agrees but the invoice has no PO reference.
+po=PO-B po_cents=999 invoice_po=PO-B invoice_cents=999,Matched paperwork,The reference and both amounts agree.
+po=PO-B po_cents=999 invoice_po=PO-B invoice_cents=1000,Amount mismatch,The invoice is one cent above the referenced order.
+po=PO-B po_cents=999 invoice_po=- invoice_cents=1000,Missing reference,A missing PO reference takes precedence over the one-cent difference.
+po=PO-C po_cents=10000 invoice_po=PO-C invoice_cents=10000,Matched paperwork,The reference and both amounts agree.
+po=PO-C po_cents=10000 invoice_po=PO-C invoice_cents=9999,Amount mismatch,The invoice is one cent below the referenced order.
+po=PO-C po_cents=10000 invoice_po=- invoice_cents=10000,Missing reference,The amount agrees but the invoice has no PO reference.
+po=PO-D po_cents=100 invoice_po=PO-D invoice_cents=100,Matched paperwork,The reference and both amounts agree.
+po=PO-D po_cents=100 invoice_po=PO-D invoice_cents=101,Amount mismatch,The invoice is one cent above the referenced order.
+po=PO-D po_cents=100 invoice_po=- invoice_cents=99,Missing reference,A missing PO reference takes precedence over the one-cent difference.
+po=PO-E po_cents=50075 invoice_po=PO-E invoice_cents=50075,Matched paperwork,The reference and both amounts agree.
+po=PO-E po_cents=50075 invoice_po=PO-E invoice_cents=50074,Amount mismatch,The invoice is one cent below the referenced order.
+po=PO-E po_cents=50075 invoice_po=- invoice_cents=50075,Missing reference,The amount agrees but the invoice has no PO reference.
+po=PO-F po_cents=2501 invoice_po=PO-F invoice_cents=2501,Matched paperwork,The reference and both amounts agree.
+po=PO-F po_cents=2501 invoice_po=PO-F invoice_cents=2500,Amount mismatch,The invoice is one cent below the referenced order.
+po=PO-F po_cents=2501 invoice_po=- invoice_cents=2502,Missing reference,A missing PO reference takes precedence over the one-cent difference.
