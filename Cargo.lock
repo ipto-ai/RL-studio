@@ -3391,7 +3391,7 @@ dependencies = [
 
 [[package]]
 name = "rl-studio"
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 dependencies = [
  "anyhow",
  "axum",
@@ -3412,7 +3412,7 @@ dependencies = [
 
 [[package]]
 name = "rl-studio-desktop"
-version = "0.1.0-alpha.2"
+version = "0.1.0-alpha.3"
 dependencies = [
  "dirs",
  "keyring",

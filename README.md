@@ -36,7 +36,9 @@ Read [the learning guide](docs/learning.md) and [what labs and data buyers look 
 
 ## Supplier Network
 
-In [desktop builds from source](#build-locally), open **Network** to describe an **RL environment**, **Agent trajectories** (a dataset) or **Evaluations** (a service). These templates suggest editable fields. Nothing is read from your sandbox, practice history or traces. Training and lessons work offline, and startup never connects to the Network.
+[Alpha.3](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.3) includes the desktop and CLI clients. **Connected features require the pending supplier API deployment.** Training and lessons work offline, and startup never connects to the Network.
+
+On desktop, open **Network** to describe an **RL environment**, **Agent trajectories** (a dataset) or **Evaluations** (a service). These templates suggest editable fields. Nothing is read from your sandbox, practice history or traces.
 
 1. **Connect to Network** checks your session. If prompted, enter the displayed code in the official workspace in your browser and approve only your own device. Cancel or leave the page to stop waiting.
 2. Check **Profile**, select a listing template, then review the metadata preview. **Create draft** sends the displayed fields to your IPTO workspace. Under **Listings**, review the saved draft and choose **Submit for review** separately. Complete any missing details in the browser.
@@ -44,7 +46,7 @@ In [desktop builds from source](#build-locally), open **Network** to describe an
 
 Keep examples, personal information, secrets and trace contents out of your text. The page never attaches local data. Clearing the sandbox leaves the Network account and listings intact; use **Sign out** to disconnect this desktop session.
 
-For terminal access in a source build, run `rl-studio network login`, then `rl-studio network me` and `rl-studio network requests`. Run `rl-studio network --help` for the other [shared commands and metadata formats](https://github.com/ipto-ai/dmt-cli#ipto-network-source-builds). Writes require `--confirm`. The CLI uses its own OS credential entry and supports `IPTO_NETWORK_ENV=local`, `test` or `next-test`; the default is production. `rl-studio network logout` disconnects the CLI. Network commands require the supplier API rollout and stay separate from the sandbox's MCP tools.
+For terminal access, run `rl-studio network login`, then `rl-studio network me` and `rl-studio network requests`. Run `rl-studio network --help` for the other [shared commands and metadata formats](https://github.com/ipto-ai/dmt-cli#ipto-network-source-builds). Writes require `--confirm`. The CLI uses its own OS credential entry and supports `IPTO_NETWORK_ENV=local`, `test` or `next-test`; the default is production. `rl-studio network logout` disconnects the CLI. Network commands stay separate from the sandbox's MCP tools.
 
 ## Reproduce the book experiment
 
@@ -66,7 +68,7 @@ To test the delivery too, [prepare a DMT offer](https://github.com/ipto-ai/dmt#p
 
 ## Explain a baseline with local AI
 
-The local AI and assistant detection settings below are available in [builds from main](#build-locally). The alpha.2 packages include the finance exercise and CLI agent setup.
+The alpha.3 desktop app includes local AI and assistant detection in **Settings**.
 
 In the desktop app, open **Settings → Local AI** and choose a server on this computer:
 
@@ -79,7 +81,7 @@ Run a baseline in **Sandbox**. Expand **What the model receives** to inspect the
 
 ### OpenCode, Claude and ChatGPT
 
-Open **Settings → Assistant integrations** to check common installation locations or rescan. Expand **OpenCode** for the V2 `mcp.servers` example or **Claude** for Desktop and Claude Code instructions. Extract the [RL-studio CLI](https://github.com/ipto-ai/RL-studio/releases/latest), use its synthetic `examples/medical.csv` and replace both paths. Ask the assistant to call `sandbox_inspect`. The example permits training; use only authorized files. A client can send results to its provider.
+Open **Settings → Assistant integrations** to check common installation locations or rescan. Expand **OpenCode** for the V2 `mcp.servers` example or **Claude** for Desktop and Claude Code instructions. Extract the [RL-studio CLI](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.3), use its synthetic `examples/medical.csv` and replace both paths. Ask the assistant to call `sandbox_inspect`. The example permits training; use only authorized files. A client can send results to its provider.
 
 For **ChatGPT**, run a baseline, return to Settings and review the manual prompt before copying it into a chat. It contains aggregate results and excludes examples and answers. Detection is best effort and never connects accounts.
 
@@ -123,7 +125,7 @@ The default log omits text. CLI `--include-text` adds the observation and select
 
 ## Generate scenarios with your organization's MCP servers
 
-Available from **main** (`cargo build --locked`, then use `target/debug/rl-studio` or `rl-studio.exe`). The alpha.2 release has the fixed-file sandbox server only.
+Use the [alpha.3 CLI archive](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.3) for both the scenario server and the fixed-file sandbox server.
 
 1. In **Claude** or **ChatGPT**, connect the approved MCP sources you need, such as purchasing policies and receiving procedures. Give the assistant read-only access to the minimum required material. The assistant combines sources; RL-studio never signs in to those systems.
 2. [Add the RL-studio scenario server](docs/scenario-mcp.md) alongside them. Claude Desktop and Claude Code can start `rl-studio scenario-mcp` directly. For supported ChatGPT web workspaces, an admin connects `rl-studio scenario-mcp --http-port 8765` through an approved Secure MCP Tunnel or authenticated HTTPS gateway.

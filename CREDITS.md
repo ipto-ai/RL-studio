@@ -4,6 +4,8 @@
 
 **0.1.0-alpha.2** — [Dipankar Sarkar](https://github.com/dipankar), project direction. AI-assisted implementation and synthetic tests for [local PII screening](docs/scrub.md).
 
+**[0.1.0-alpha.3](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.3)** — [Dipankar Sarkar](https://github.com/dipankar), project direction. AI-assisted implementation and testing of IPTO Network, scenario generation, desktop settings and baseline explanations.
+
 ## Credit for each release
 
 1. **Name your contribution.** In a PR or issue, add `Credit: preferred name or @handle | role | what changed | public link`. Use a pseudonym, request a team credit, or write `Credit: anonymous`. No legal name, affiliation or personal data is needed.

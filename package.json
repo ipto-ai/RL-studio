@@ -1,11 +1,11 @@
 {
   "name": "rl-studio",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "private": true,
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
-    "test": "node tests/agent.mjs && node tests/scenarios.mjs && node tests/ui.mjs && node tests/academy.mjs"
+    "test": "node tests/agent.mjs && node tests/scenarios.mjs && node tests/ui.mjs && node tests/academy.mjs && node tests/supplier-network.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",
