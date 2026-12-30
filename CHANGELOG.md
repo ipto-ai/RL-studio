@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Added a synthetic invoice reconciliation exercise covering exact matches, amount mismatches and missing order references (#33).
+
 - Added `scenario-mcp` for Claude and workspace-managed ChatGPT connections. The separate `scenario_generate` tool turns fictional decisions into structurally checked JSONL for human review over stdio or loopback Streamable HTTP.
 
 - Settings detects common OpenCode, Claude and ChatGPT installations and offers MCP setup instructions and a copyable baseline explanation prompt.
