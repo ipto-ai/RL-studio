@@ -35,10 +35,13 @@ const tasks = [
 ];
 const ai = $("local-ai");
 ai.invoke = invoke;
+const network = document.querySelector("supplier-network");
+network.invoke = invoke;
 ai.addEventListener("runtime-change", () => ($("ai-result").textContent = ""));
 let ready = false,
   busy = false;
 function page(id) {
+  if (id !== "network") network.pause();
   if (id === "settings") ai.showClients(runStats);
   document
     .querySelectorAll("main > section")

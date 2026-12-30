@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="academy.css" />
     <link rel="stylesheet" href="local-ai.css" />
     <script src="local-ai.js" defer></script>
+    <script src="supplier-network.js" defer></script>
     <script src="academy.js" defer></script>
     <script src="app.js" defer></script>
   </head>
@@ -23,6 +24,7 @@
         ><button data-page="academy">◇　Experiments</button
         ><button data-page="traces">↝　Traces</button
         ><button data-page="agents">⌘　Agent setup</button>
+        <button data-page="network">⌬　Network</button>
         <button data-page="settings">⚙　Settings</button>
       </nav>
       <footer>
@@ -113,6 +115,10 @@
           <button id="explain">Explain this run</button>
           <p id="ai-result" role="status"></p>
         </article>
+      </section>
+      <section id="network" hidden>
+        <h1>Network</h1>
+        <supplier-network studio></supplier-network>
       </section>
       <section id="settings" hidden>
         <h1>Settings</h1>

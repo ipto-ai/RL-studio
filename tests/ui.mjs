@@ -157,3 +157,4 @@ try {
 } finally {
   await browser.close();
 }
+await import("./supplier-network.mjs");

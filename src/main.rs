@@ -9,6 +9,8 @@ use rmcp::{
 };
 use serde_json::{Value, json};
 use std::{path::PathBuf, sync::Arc};
+mod network;
+mod network_cli;
 mod scenarios;
 mod scrub;
 #[derive(Parser)]
@@ -19,6 +21,8 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Command {
+    /// Connect to the IPTO supplier network.
+    Network(network_cli::Network),
     /// Print the Agent Skill
     Skill,
     /// Read a fictional training case. Pass a zero-based choice for feedback.
@@ -193,6 +197,7 @@ async fn run() -> Result<Option<Value>> {
         Err(e) => e.exit(),
     };
     Ok(Some(match cli.command {
+        Command::Network(n) => n.run().await?,
         Command::Scrub(s) => s.run()?,
         Command::ScenarioMcp { http_port } => {
             scenarios::serve(http_port).await?;

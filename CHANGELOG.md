@@ -6,6 +6,10 @@
 
 - Added a synthetic invoice reconciliation exercise covering exact matches, amount mismatches and missing order references (#33).
 
+## [v0.1.0-alpha.3](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.3) — 2026-12-29
+
+- Added IPTO Network to the desktop and CLI. Preview listing metadata, browse matches and respond to requests. Connected features depend on the pending supplier API deployment. Lessons and training still work offline.
+
 - Added `scenario-mcp` for Claude and workspace-managed ChatGPT connections. The separate `scenario_generate` tool turns fictional decisions into structurally checked JSONL for human review over stdio or loopback Streamable HTTP.
 
 - Settings detects common OpenCode, Claude and ChatGPT installations and offers MCP setup instructions and a copyable baseline explanation prompt.

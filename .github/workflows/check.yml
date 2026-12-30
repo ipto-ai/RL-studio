@@ -39,6 +39,8 @@ jobs:
           cp -R examples skills docs LICENSE README.md CREDITS.md CONTRIBUTING.md sandbox.png practice.png learn.png target/release/rl-studio$ext package/
           mkdir package/ui
           cp ui/logo.svg package/ui/
+          "./package/rl-studio$ext" network --help
+          "./package/rl-studio$ext" scenario-mcp --help
           "./package/rl-studio$ext" inspect package/examples/medical.csv --offer package/examples/medical-offer.json --allow-training
           tar -czf "rl-studio-$RUNNER_OS-$RUNNER_ARCH.tar.gz" -C package .
           if [ "$RUNNER_OS" = macOS ]; then tar -czf "desktop-$RUNNER_OS-$RUNNER_ARCH.tar.gz" -C target/release/bundle/macos .; fi

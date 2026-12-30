@@ -3,6 +3,9 @@ use rl_studio::{SAMPLES, Sandbox, build, read, save};
 use serde_json::Value;
 use std::sync::{Arc, Mutex};
 mod local_ai;
+#[path = "../../src/network.rs"]
+mod network;
+mod network_desktop;
 
 fn advice_prompt(stats: &Value) -> Result<String, String> {
     let fields = stats.as_object().ok_or("Expected training statistics")?;
@@ -128,7 +131,9 @@ async fn demonstrations(sample: usize, choices: Vec<usize>) -> Result<usize, Str
 fn main() {
     tauri::Builder::default()
         .manage(Workspace::default())
+        .manage(network_desktop::Connection::default())
         .invoke_handler(tauri::generate_handler![
+            network_desktop::network,
             local_ai::ai_models,
             local_ai::ai_advice,
             local_ai::ai_link,

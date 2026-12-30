@@ -1,6 +1,6 @@
 # Generate practice scenarios from approved workflows
 
-Use the CLI from the current `main` branch. Build with `cargo build --locked` at the repository root. The scenario server exposes only `scenario_generate`. The separate `mcp` command works with one file selected at startup.
+Extract the [alpha.3 CLI archive](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.3) or build with `cargo build --locked` at the repository root. The scenario server exposes only `scenario_generate`. The separate `mcp` command works with one file selected at startup.
 
 ## Claude Desktop or Claude Code
 
