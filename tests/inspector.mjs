@@ -18,7 +18,8 @@ try {
   const { command, args } = run(bin, ["mcp-config", ...sample, "--client", "claude"]).mcpServers["rl-studio"];
   const baseline = run(bin, ["train", ...sample]);
   assert.deepEqual(Object.keys(baseline).sort(), [
-    "correct", "decisions", "evaluated", "exploration", "hits", "mean_rewards", "seed",
+    "correct", "decisions", "evaluated", "exploration", "hits", "majority_correct",
+    "majority_evaluated", "mean_rewards", "seed",
   ]);
   assert.equal(baseline.evaluated, 12);
   assert.equal(baseline.decisions, 432);

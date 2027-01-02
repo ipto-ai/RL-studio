@@ -203,7 +203,7 @@ $("run").onclick = () =>
       `<svg viewBox="0 0 410 130" role="img" aria-label="Mean reward per epoch"><path d="M30 11H400M30 63H400M30 115H400" stroke="#dde5e1"/><g fill="#59706f" font-size="12"><text x="1" y="15">+1</text><text x="7" y="67">0</text><text x="1" y="119">−1</text></g><polygon points="30,115 ${points} 395,115" fill="#72dcaf44"/><polyline points="${points}" stroke="#118166" stroke-width="3" fill="none"/></svg>`;
     $("seed").textContent = `${r.mean_rewards.length} EPOCHS · SEED ${r.seed}`;
     $("score").textContent =
-      `Held out: ${r.correct} of ${r.evaluated} correct · Final reward ${r.mean_rewards.at(-1).toFixed(2)}`;
+      `Held out: ${r.correct} of ${r.evaluated} correct · Always the most common answer: ${r.majority_correct} of ${r.majority_evaluated} · Final reward ${r.mean_rewards.at(-1).toFixed(2)}`;
   });
 $("explain").onclick = () =>
   job(async () => {
