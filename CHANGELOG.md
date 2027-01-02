@@ -6,6 +6,8 @@
 
 - Added a synthetic invoice reconciliation exercise covering exact matches, amount mismatches and missing order references (#33).
 
+- Added an optional Gymnasium wrapper for training cases, checked against the JavaScript demo (#95).
+
 ## [v0.1.0-alpha.3](https://github.com/ipto-ai/RL-studio/releases/tag/v0.1.0-alpha.3) — 2026-12-29
 
 - Added IPTO Network to the desktop and CLI. Preview listing metadata, browse matches and respond to requests. Connected features depend on the pending supplier API deployment. Lessons and training still work offline.
