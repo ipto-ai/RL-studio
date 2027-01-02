@@ -206,6 +206,21 @@ impl Sandbox {
         ensure!(action < self.actions.len(), "Unknown action");
         Ok(json!({"reward":if action==row.target{1}else{-1},"terminated":true}))
     }
+    /// Held-out hits and total for always choosing the most frequent training action.
+    /// Ties go to the lowest action index.
+    fn majority(&self) -> (usize, usize) {
+        let mut counts = vec![0usize; self.actions.len()];
+        for row in &self.train {
+            counts[row.target] += 1;
+        }
+        let action = (0..counts.len()).rev().max_by_key(|&a| counts[a]).unwrap();
+        let correct = self
+            .evaluation
+            .iter()
+            .filter(|r| r.target == action)
+            .count();
+        (correct, self.evaluation.len())
+    }
     // One-step contextual bandit: epsilon-greedy exploration and a sparse linear value estimate.
     pub fn train_policy(&self, epochs: usize) -> Result<Value> {
         self.run(epochs, None, false)
@@ -313,8 +328,9 @@ impl Sandbox {
             .iter()
             .filter(|r| best(&predict(&weights, &features(r))) == r.target)
             .count();
+        let (majority_correct, majority_evaluated) = self.majority();
         Ok(
-            json!({"mean_rewards":history,"correct":correct,"evaluated":self.evaluation.len(),"seed":42,"decisions":epochs*order.len(),"hits":hits,"exploration":exploration}),
+            json!({"mean_rewards":history,"correct":correct,"evaluated":self.evaluation.len(),"majority_correct":majority_correct,"majority_evaluated":majority_evaluated,"seed":42,"decisions":epochs*order.len(),"hits":hits,"exploration":exploration}),
         )
     }
 }

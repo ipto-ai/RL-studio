@@ -1,4 +1,4 @@
-use rl_studio::{SAMPLES, build};
+use rl_studio::{Episode, SAMPLES, Sandbox, build};
 #[test]
 fn traces() {
     let env = build(SAMPLES[0].as_bytes(), "context", "action", None).unwrap();
@@ -94,6 +94,44 @@ fn invoice_reconciliation() {
             let reward = if action == row.target { 1 } else { -1 };
             assert_eq!(env.step(i, action).unwrap()["reward"], reward);
         }
+    }
+}
+#[test]
+fn majority_baseline() {
+    let rows = |targets: &[usize]| {
+        targets
+            .iter()
+            .enumerate()
+            .map(|(i, &target)| Episode {
+                observation: format!("case{i}"),
+                target,
+            })
+            .collect::<Vec<_>>()
+    };
+    let report = |train: &[usize], evaluation: &[usize]| {
+        let env = Sandbox {
+            format: "ipto.bandit.v1".into(),
+            source_sha256: String::new(),
+            dmt_verified: false,
+            actions: vec!["a".into(), "b".into(), "c".into()],
+            train: rows(train),
+            evaluation: rows(evaluation),
+        };
+        let report = env.train_policy(1).unwrap();
+        (
+            report["majority_correct"].as_u64().unwrap(),
+            report["majority_evaluated"].as_u64().unwrap(),
+        )
+    };
+    // Action 1 leads in training and action 0 in evaluation: only training may decide.
+    assert_eq!(report(&[1, 1, 1, 0], &[0, 0, 0, 1]), (1, 4));
+    // Actions 1 and 2 tie in training, so the lower index wins.
+    assert_eq!(report(&[2, 1, 2, 1, 0], &[2, 2, 1, 0]), (1, 4));
+    for sample in SAMPLES {
+        let env = build(sample.as_bytes(), "context", "action", None).unwrap();
+        let report = env.train_policy(12).unwrap();
+        assert_eq!(report["majority_correct"], 3);
+        assert_eq!(report["majority_evaluated"], 12);
     }
 }
 #[test]

@@ -79,7 +79,7 @@ try {
   for (const n of [0, 1, 2, 3, 4]) {
     await click(`[data-id="${n}"]`);
     await click("#run");
-    await p.getByText(/Held out: .* of 12/).waitFor();
+    await p.getByText(/Held out: .* of 12 correct · Always the most common answer: 3 of 12/).waitFor();
   }
   if (process.env.SCREENSHOTS) await p.screenshot({ path: "sandbox.png" });
   assert.equal(sent, undefined);
