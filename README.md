@@ -107,6 +107,13 @@ rl-studio generate examples/engineering.csv --allow-training --out example.sandb
 node examples/play.mjs example.sandbox.json
 ```
 
+To use the same cases from Python, install [Gymnasium](https://gymnasium.farama.org) and run the wrapper. It reads only the training cases:
+
+```sh
+pip install "gymnasium>=1.0,<2"
+python examples/gym_env.py example.sandbox.json
+```
+
 For other column names pass `--observation message --action team`. Choose a new output filename; existing files are protected. Commands return JSON on success; invalid inputs return a nonzero status.
 
 ## Record and verify decisions
@@ -160,7 +167,7 @@ The stdio MCP server takes a snapshot at startup. `sandbox_inspect` and `sandbox
 
 This alpha supports **one-step contextual bandits**. Each episode gives +1 for the labeled action or −1 otherwise and ends. The baseline uses a sparse linear value estimate over up to 64 whitespace tokens, 20% random exploration and seed 42. Evaluation never updates weights. We sort each class and hold out every fifth example starting with the first. Repeated people, projects or near-duplicates may still cross splits. Tiny synthetic results demonstrate the workflow only.
 
-The `ipto.bandit.v1` JSON stores `train` and `evaluation` arrays. Each entry contains `observation` and an integer `target` indexing `actions`. Keep targets separate from policy inputs. [Play a training episode](examples/play.mjs) or use the Rust library. This is a task simulator, without OS isolation, arbitrary code execution, multi-step simulation or language-model fine-tuning.
+The `ipto.bandit.v1` JSON stores `train` and `evaluation` arrays. Each entry contains `observation` and an integer `target` indexing `actions`. Keep targets separate from policy inputs. [Play a training episode](examples/play.mjs), [use it in Gymnasium](examples/gym_env.py) or use the Rust library. This is a task simulator, without OS isolation, arbitrary code execution, multi-step simulation or language-model fine-tuning.
 
 ## Build locally
 
