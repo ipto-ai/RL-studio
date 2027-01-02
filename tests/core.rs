@@ -45,6 +45,58 @@ fn domains() {
     }
 }
 #[test]
+fn invoice_reconciliation() {
+    // Synthetic amounts are integer cents. A dash means no PO was cited.
+    let env = build(
+        include_bytes!("../examples/invoice-reconciliation.csv"),
+        "context",
+        "action",
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        env.actions,
+        ["Amount mismatch", "Matched paperwork", "Missing reference"]
+    );
+
+    for split in [&env.train, &env.evaluation] {
+        let mut mixed = false;
+        for action in 0..env.actions.len() {
+            assert!(split.iter().any(|row| row.target == action));
+        }
+        for row in split {
+            let fields = row
+                .observation
+                .split_whitespace()
+                .map(|field| field.split_once('=').unwrap())
+                .collect::<std::collections::BTreeMap<_, _>>();
+            let po = fields["po_cents"].parse::<u64>().unwrap();
+            let invoice = fields["invoice_cents"].parse::<u64>().unwrap();
+            let expected = if fields["invoice_po"] == "-" {
+                // There is no order to compare against, even if the amounts differ.
+                mixed |= po != invoice;
+                "Missing reference"
+            } else {
+                assert_eq!(fields["po"], fields["invoice_po"]);
+                if po == invoice {
+                    "Matched paperwork"
+                } else {
+                    assert_eq!(po.abs_diff(invoice), 1);
+                    "Amount mismatch"
+                }
+            };
+            assert_eq!(env.actions[row.target], expected, "{}", row.observation);
+        }
+        assert!(mixed, "exercise missing references with unequal amounts");
+    }
+    for (i, row) in env.train.iter().enumerate() {
+        for action in 0..env.actions.len() {
+            let reward = if action == row.target { 1 } else { -1 };
+            assert_eq!(env.step(i, action).unwrap()["reward"], reward);
+        }
+    }
+}
+#[test]
 fn cases_hide_answers() {
     for sample in 0..SAMPLES.len() {
         let first = rl_studio::practice(sample, 0, None).unwrap();
